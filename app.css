@@ -864,6 +864,7 @@ body::before {
 .home-profile-stats, .home-profile-stats > span { display: flex; align-items: center; gap: 4px; }
 .home-profile-stats { gap: 9px; margin-top: 5px; }
 .home-profile-stats img { width: 16px; height: 16px; object-fit: contain; }
+.streak-flame:not([data-active='true']) { filter: grayscale(1); }
 #theme { width: 36px; min-height: 36px; padding: 0; font-size: 0; border-radius: 50%; }
 #theme::before { content: '☾'; font-size: 22px; line-height: 1; }
 [data-theme='dark'] #theme::before { content: '☀'; }
@@ -1611,6 +1612,7 @@ body[data-page='profile'] .workspace > main {
   line-height: 1.1;
 }
 [data-theme='dark'] #profileStreak { background-image: linear-gradient(#ffda70,#f28142); }
+.streak-flame:not([data-active='true']) + #profileStreak { filter: grayscale(1); }
 @media (forced-colors: active) {
   #profileStreak { -webkit-text-fill-color: currentColor; }
 }

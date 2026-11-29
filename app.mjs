@@ -133,6 +133,7 @@ function renderHeaderProgress() {
   byId('homeHeaderWords').textContent = counted(knownWords().size, ['слово', 'слова', 'слов']);
   const streak = currentStreak(studyDays, studyDate());
   byId('homeStreak').textContent = counted(streak, ['день', 'дня', 'дней']);
+  byId('homeStreakFlame').dataset.active = streak > 0;
 }
 
 function renderHomeProgress() {
@@ -916,6 +917,7 @@ function renderProfile() {
   byId('profileWords').textContent = profileNumber.format(knownWords().size);
   byId('profileXP').textContent = profileNumber.format(xp) + ' XP';
   byId('profileStreak').textContent = profileNumber.format(streak);
+  byId('profileStreakFlame').dataset.active = streak > 0;
   byId('profileStreakCaption').textContent = counted(streak, ['день', 'дня', 'дней']).split(' ')[1] + ' подряд';
   renderProfileCalendar(today);
   byId('profileAwards').replaceChildren(...achievements.map(([id, name, requirement, earned]) => {

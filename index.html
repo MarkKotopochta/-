@@ -12,7 +12,7 @@
   catch { /* Use the system preference if storage is unavailable. */ }
   root.dataset.theme = dark ? 'dark' : 'light';
 </script>
-<link rel="stylesheet" href="./app.css?v=49">
+<link rel="stylesheet" href="./app.css?v=50">
 <link rel="stylesheet" href="./home-redesign.css?v=6">
 <body>
 <span id="home" aria-hidden="true"></span>
@@ -30,7 +30,7 @@
       <a class="home-profile" href="#profile" aria-label="Мой прогресс, открыть профиль">
         <span class="home-profile-avatar"><img src="./home-redesign/brand-mark-bust.webp" alt=""></span>
         <span class="home-profile-stats">
-          <span><img src="./home-art/flame.svg" alt=""><span id="homeStreak">0 дней</span></span>
+          <span><img id="homeStreakFlame" class="streak-flame" src="./profile-art/02-streak-flame.svg" alt=""><span id="homeStreak">0 дней</span></span>
           <span id="homeHeaderWords">0 слов</span>
         </span>
       </a>
@@ -472,7 +472,7 @@
           </div>
           <div class="profile-streak">
             <h2>Ударный режим</h2>
-            <div class="profile-flame"><img src="./profile-art/02-streak-flame.svg" alt=""><strong id="profileStreak">0</strong></div>
+            <div class="profile-flame"><img id="profileStreakFlame" class="streak-flame" src="./profile-art/02-streak-flame.svg" alt=""><strong id="profileStreak">0</strong></div>
             <p id="profileStreakCaption">дней подряд</p>
           </div>
         </section>
@@ -517,6 +517,6 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=43"></script>
+<script type="module" src="./app.mjs?v=44"></script>
 </body>
 </html>
