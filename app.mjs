@@ -130,7 +130,7 @@ function counted(count, forms) {
 }
 
 function renderHeaderProgress() {
-  byId('homeLessons').textContent = counted(lessons, ['урок', 'урока', 'уроков']);
+  byId('homeHeaderWords').textContent = counted(knownWords().size, ['слово', 'слова', 'слов']);
   const streak = currentStreak(studyDays, studyDate());
   byId('homeStreak').textContent = counted(streak, ['день', 'дня', 'дней']);
 }
@@ -144,20 +144,56 @@ function renderHomeProgress() {
   byId('homeKnownWords').textContent = items.size
     ? 'Изучено: ' + known + '/' + items.size
     : 'Выбери наборы для обучения';
-  byId('homeStart').textContent = chosen.size === 3 ? 'Продолжить' : 'Начать бесплатно';
-  const today = studyDate();
-  const monday = -((today.getUTCDay() + 6) % 7);
-  byId('homeWeek').replaceChildren(...weekdayLabels.map((day, index) => {
-    const item = document.createElement('li');
-    const active = studyDays.has(dateKey(today, monday + index));
-    const mark = document.createElement('span');
-    mark.className = 'home-day' + (active ? ' is-studied' : '');
-    mark.setAttribute('aria-label', active ? 'Были занятия' : 'Без занятий');
-    mark.setAttribute('role', 'img');
-    item.append(day, mark);
-    return item;
-  }));
 }
+
+const catScene = byId('homeCatScene');
+let activeCat;
+let pinnedCat;
+function showHomeCat(button) {
+  if (activeCat) {
+    activeCat.setAttribute('aria-expanded', 'false');
+    byId(activeCat.getAttribute('aria-controls')).hidden = true;
+  }
+  activeCat = button;
+  if (button) {
+    button.setAttribute('aria-expanded', 'true');
+    byId(button.getAttribute('aria-controls')).hidden = false;
+  }
+}
+for (const button of catScene.querySelectorAll('.home-cat')) {
+  const wrap = button.parentElement;
+  wrap.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && !pinnedCat) showHomeCat(button);
+  });
+  wrap.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && !pinnedCat && activeCat === button && !button.matches(':focus-visible')) showHomeCat();
+  });
+  button.addEventListener('focus', () => {
+    if (button.matches(':focus-visible')) {
+      pinnedCat = undefined;
+      showHomeCat(button);
+    }
+  });
+  button.addEventListener('blur', () => {
+    if (!pinnedCat && activeCat === button) showHomeCat();
+  });
+  button.addEventListener('click', () => {
+    pinnedCat = pinnedCat === button ? undefined : button;
+    showHomeCat(pinnedCat);
+  });
+}
+document.addEventListener('pointerdown', event => {
+  if (activeCat && !activeCat.parentElement.contains(event.target)) {
+    pinnedCat = undefined;
+    showHomeCat();
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && activeCat) {
+    pinnedCat = undefined;
+    showHomeCat();
+  }
+});
 
 let cardIndex = 0;
 let currentSet = 'daily';
@@ -1392,6 +1428,11 @@ function updateTopHeader(page) {
 }
 function showDestination(focus) {
   const isLanding = !location.hash || ['#home', '#how'].includes(location.hash);
+  document.body.toggleAttribute('data-home-view', isLanding);
+  if (!isLanding && activeCat) {
+    pinnedCat = undefined;
+    showHomeCat();
+  }
   byId('landing').hidden = !isLanding;
   if (isLanding) {
     updateTopHeader('home');

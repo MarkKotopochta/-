@@ -4,25 +4,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Котопочта · Китайский</title>
 <link rel="stylesheet" href="./app.css?v=49">
+<link rel="stylesheet" href="./home-redesign.css?v=1">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
   <div class="landing-header">
-    <a href="#home" class="landing-brand"><span class="brand-stamp" aria-hidden="true"><span class="postal-art art-letter"></span></span>Котопочта</a>
+    <a href="#home" class="landing-brand"><img src="./mark-head.svg" alt="">Котопочта</a>
     <nav class="landing-nav" aria-label="Главная навигация">
-      <a href="#home" aria-current="page">Главная</a>
-      <a href="#learn">Обучение</a>
-      <a href="#vocabulary">Слова</a>
-      <a href="#shop">Магазин</a>
-      <a href="#profile">Профиль</a>
+      <a href="#home" aria-current="page"><img src="./home-redesign/nav-home.svg" alt=""><span>Главная</span></a>
+      <a href="#learn"><img src="./home-redesign/nav-learn.svg" alt=""><span>Обучение</span></a>
+      <a href="#vocabulary"><img src="./home-redesign/nav-words.svg" alt=""><span>Слова</span></a>
+      <a href="#shop"><img src="./home-redesign/nav-shop.svg" alt=""><span>Магазин</span></a>
+      <a href="#profile"><img src="./home-redesign/nav-profile.svg" alt=""><span>Профиль</span></a>
     </nav>
     <div class="header-actions">
       <a class="home-profile" href="#profile" aria-label="Мой прогресс, открыть профиль">
-        <span class="home-profile-avatar"><img src="./bao-head.svg" alt=""></span>
-        <span><strong>Мой прогресс</strong><span class="home-profile-stats">
+        <span class="home-profile-avatar"><img src="./mark-head.svg" alt=""></span>
+        <span class="home-profile-stats">
           <span><img src="./home-art/flame.svg" alt=""><span id="homeStreak">0 дней</span></span>
-          <span><img src="./home-art/letter.svg" alt=""><span id="homeLessons">0 уроков</span></span>
-        </span></span>
+          <span id="homeHeaderWords">0 слов</span>
+        </span>
       </a>
       <button id="theme" class="theme" type="button" aria-label="Тёмная тема" aria-pressed="false">Тёмная тема</button>
     </div>
@@ -56,78 +57,90 @@
   <main class="landing-paper">
     <div class="landing-content">
       <section class="landing-hero">
-        <div>
-          <h1 id="homeHeading" tabindex="-1">Учи китайский язык<br class="hero-break"> с весёлыми котиками!</h1>
-          <p>Интерактивные карточки и диалоги на китайском от Котопочты.</p>
+        <div class="redesign-hero-copy">
+          <h1 id="homeHeading" tabindex="-1">Учи китайский язык<br class="redesign-title-break"> с весёлыми котиками!</h1>
+          <p>Открывай новые слова, доставляй письма и общайся на китайском.</p>
           <div class="landing-actions">
-            <a id="homeStart" class="landing-button primary" href="#learn">Начать бесплатно</a>
-            <a class="landing-button" href="#how">Как это работает</a>
+            <a id="homeStart" class="landing-button primary" href="#learn">Начать приключение! <span aria-hidden="true">→</span></a>
+            <a class="landing-button" href="#how">Как это работает?</a>
           </div>
         </div>
-        <span class="landing-hero-scene"><img class="landing-hero-art" src="./landing-hero.png" alt="Марк и Бао у почтового ящика"></span>
+        <div class="redesign-scene" id="homeCatScene" role="group" aria-label="Почтальоны Котопочты">
+          <img class="redesign-setting" src="./home-redesign/hero-setting.webp" alt="">
+          <span class="redesign-sign" aria-hidden="true">Котопочта</span>
+          <div class="home-cat-wrap home-cat-otlichnik">
+            <button type="button" class="home-cat" aria-label="Отличник" aria-controls="home-cat-info-otlichnik" aria-expanded="false">
+              <img src="./home-redesign/kitten-otlichnik.webp" alt="">
+            </button>
+            <div class="home-cat-info" id="home-cat-info-otlichnik" hidden><strong>Отличник</strong><p>Любознательный серый котёнок в очках. Постоянно спрашивает: «А почему так?»</p></div>
+          </div>
+          <div class="home-cat-wrap home-cat-pushinka">
+            <button type="button" class="home-cat" aria-label="Пушинка" aria-controls="home-cat-info-pushinka" aria-expanded="false">
+              <img src="./home-redesign/kitten-pushinka.webp" alt="">
+            </button>
+            <div class="home-cat-info" id="home-cat-info-pushinka" hidden><strong>Пушинка</strong><p>Белая пушистая поклонница Марка. Подбадривает его и радуется успехам.</p></div>
+          </div>
+          <div class="home-cat-wrap home-cat-ugolyok">
+            <button type="button" class="home-cat" aria-label="Уголёк" aria-controls="home-cat-info-ugolyok" aria-expanded="false">
+              <img src="./home-redesign/kitten-ugolyok.webp" alt="">
+            </button>
+            <div class="home-cat-info" id="home-cat-info-ugolyok" hidden><strong>Уголёк</strong><p>Чёрный котёнок с жёлтыми глазами. Скептик, который любит говорить: «Да ладно!»</p></div>
+          </div>
+          <div class="home-cat-wrap home-cat-mark">
+            <button type="button" class="home-cat" aria-label="Марк" aria-controls="home-cat-info-mark" aria-expanded="false">
+              <img src="./home-redesign/mark.webp" alt="">
+            </button>
+            <div class="home-cat-info" id="home-cat-info-mark" hidden><strong>Марк</strong><p>Главный почтальон Котопочты из центрального офиса. Любопытный путешественник, учит языки вместе с тобой.</p></div>
+          </div>
+          <div class="home-cat-wrap home-cat-bao">
+            <button type="button" class="home-cat" aria-label="Бао (包)" aria-controls="home-cat-info-bao" aria-expanded="false">
+              <img src="./home-redesign/bao.webp" alt="">
+            </button>
+            <div class="home-cat-info" id="home-cat-info-bao" hidden><strong>Бао (包)</strong><p>Главный почтальон китайского отделения. Спокойный и терпеливый учитель с хитринкой.</p></div>
+          </div>
+          <div class="home-cat-wrap home-cat-loskutic">
+            <button type="button" class="home-cat" aria-label="Лоскутик" aria-controls="home-cat-info-loskutic" aria-expanded="false">
+              <img src="./home-redesign/kitten-loskutic.webp" alt="">
+            </button>
+            <div class="home-cat-info" id="home-cat-info-loskutic" hidden><strong>Лоскутик</strong><p>Трёхцветная кошечка с зелёными глазами. Первой замечает подвох и очень внимательно следит за происходящим.</p></div>
+          </div>
+          <img class="redesign-counter" src="./home-redesign/hero-counter.webp" alt="">
+        </div>
       </section>
       <div class="landing-features">
-        <a class="landing-feature home-cards" href="#sets">
-          <h2>Интерактивные<br> карточки</h2>
-          <span class="landing-scene scene-mark" aria-hidden="true">
-            <span class="scene-cat"><img class="scene-body" src="./mark-body.svg" alt=""><img class="scene-head" src="./mark-head.svg" alt=""></span>
-            <span class="scene-sample" lang="zh-CN">猫</span>
-          </span>
-          <span class="home-meter">
-            <progress id="homeWordMeter" max="1" value="0" aria-label="Слова, изученные в доступных наборах"></progress>
-            <span id="homeKnownWords">Выбери наборы для обучения</span>
-          </span>
-        </a>
-        <a class="landing-feature home-dialogues" href="#dialogue">
-          <h2>Генератор диалогов</h2>
-          <div class="home-dialogue-art" aria-hidden="true">
-            <span class="landing-scene scene-bao">
-              <span class="scene-cat"><img class="scene-body" src="./bao-body.svg" alt=""><img class="scene-head" src="./bao-head.svg" alt=""></span>
-              <svg class="home-bao-tea" viewBox="0 0 96 88" aria-hidden="true">
-                <path d="M33 39c9-14-14-12-7-24m19 22c9-14-14-14-5-29" fill="none" stroke="#fff1df" stroke-width="5" stroke-linecap="round"/>
-                <path d="M24 49h48l-4 16c-3 13-32 17-39 3Z" fill="#b63e2e"/>
-                <ellipse cx="48" cy="49" rx="24" ry="5" fill="#e9b25b"/>
-                <ellipse cx="48" cy="49" rx="20" ry="2.5" fill="#733627"/>
-                <path d="M33 74q16 5 31 0" fill="none" stroke="#e9b25b" stroke-width="3" stroke-linecap="round"/>
-                <path d="M43 60h11m-5-5v11" stroke="#e9b25b" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M17 57c-4 4-5 13 1 17 5 3 15-1 16-6 1-3-1-7-4-7 2-6-6-8-9-4Z" fill="#fff8ef"/>
-              </svg>
-            </span>
-            <div class="home-chat">
-              <div class="home-chat-top"><i></i><i></i><i></i></div>
-              <span class="home-message"><span lang="zh-CN">你好!</span> (Привет!)</span>
-              <span class="home-message">Как дела?</span>
-              <span class="home-chat-bottom"><i></i><b>➤</b></span>
-            </div>
+        <article class="redesign-feature redesign-feature-cards">
+          <img src="./home-redesign/feature-cards.webp" alt="">
+          <div class="redesign-feature-copy">
+            <h2>Интерактивные карточки</h2>
+            <p>Изучай и повторяй слова в игровой форме.</p>
+            <div class="home-meter"><progress id="homeWordMeter" max="1" value="0" aria-label="Слова, изученные в доступных наборах"></progress><span id="homeKnownWords">Выбери наборы для обучения</span></div>
+            <a class="landing-button redesign-green" href="#sets">Учить слова <span aria-hidden="true">→</span></a>
           </div>
-        </a>
-        <a class="landing-feature landing-progress" href="#profile">
-          <h2>Мой прогресс</h2>
-          <div class="home-journey">
-            <strong>Путь почтальона</strong>
-            <div class="home-route" aria-hidden="true">
-              <svg viewBox="0 0 150 70"><path d="M9 12c38 0 43 50 74 50 24 0 38-14 58-33" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/><circle cx="9" cy="12" r="5" fill="currentColor"/></svg>
-              <svg class="home-route-van" viewBox="0 0 52 34">
-                <path d="M3 6h27v20H3z" fill="#b8894d"/><path d="M30 12h11l8 10v4H30z" fill="#426a54"/>
-                <path d="M34 15h5l5 6H34z" fill="#f7e9cb"/><path d="M8 12h15v10H8zm0 0 7.5 6 7.5-6" fill="none" stroke="#f7e9cb" stroke-width="1.4" stroke-linejoin="round"/>
-                <circle cx="12" cy="27" r="5" fill="#302822"/><circle cx="40" cy="27" r="5" fill="#302822"/>
-                <circle cx="12" cy="27" r="2" fill="#f7e9cb"/><circle cx="40" cy="27" r="2" fill="#f7e9cb"/>
-              </svg>
-              <img class="home-route-stamp" src="./home-art/paw-stamp.svg" alt="">
-              <img class="home-route-waves" src="./home-art/waves.svg" alt="">
-            </div>
-            <ul id="homeWeek" class="home-week" aria-label="Учебная активность за неделю"></ul>
+        </article>
+        <article class="redesign-feature redesign-feature-dialogues">
+          <img src="./home-redesign/feature-dialogues.webp" alt="">
+          <div class="redesign-feature-copy">
+            <h2>Диалоги и рассказы</h2>
+            <p>Читай диалоги и практикуй китайский в живых историях.</p>
+            <a class="landing-button redesign-green" href="#dialogue">Открыть диалоги <span aria-hidden="true">→</span></a>
           </div>
-        </a>
+        </article>
+        <article class="redesign-feature redesign-feature-route">
+          <img src="./home-redesign/feature-route.webp" alt="">
+          <div class="redesign-feature-copy">
+            <h2>Мой прогресс</h2>
+            <p>Отслеживай успехи и продолжай обучение.</p>
+            <a class="landing-button redesign-green" href="#profile">Посмотреть прогресс <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
       </div>
-      <section class="landing-how" aria-labelledby="how">
-        <h2 id="how">Как это работает</h2>
+      <section class="redesign-how" aria-labelledby="how">
+        <h2 id="how">Как доставить первое слово</h2>
         <ol>
-          <li><strong>Выбери три набора</strong><span>Начни с тем, которые пригодятся тебе.</span></li>
-          <li><strong>Запоминай слова</strong><span>Слушай произношение и отмечай знакомые слова.</span></li>
-          <li><strong>Проверь себя на слух</strong><span>Собери диалог и открой перевод, когда он понадобится.</span></li>
+          <li><img src="./home-redesign/step-map.svg" alt=""><span>Выбери маршрут.</span></li>
+          <li><img src="./home-redesign/step-book.svg" alt=""><span>Изучай слова.</span></li>
+          <li><img src="./home-redesign/step-envelope.svg" alt=""><span>Сдавай почту.</span></li>
         </ol>
-        <a class="landing-button primary" href="#learn">Начать учиться</a>
       </section>
     </div>
   </main>
@@ -495,6 +508,6 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=40"></script>
+<script type="module" src="./app.mjs?v=41"></script>
 </body>
 </html>
