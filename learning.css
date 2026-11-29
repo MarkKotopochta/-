@@ -1,0 +1,235 @@
+body:has(#workspace:not([hidden]) #learn:not([hidden]))::before {
+  mask: linear-gradient(#000 0 0) top / 100% var(--frame-top) no-repeat;
+}
+.site-scene:has(#workspace:not([hidden]) #learn:not([hidden])) {
+  background: linear-gradient(#fff5e649, #fff5e63b), url('./paper.png') center / 720px;
+}
+[data-theme='dark'] .site-scene:has(#workspace:not([hidden]) #learn:not([hidden])) {
+  background: #171c2f url('./paper.png') center / 720px;
+  background-blend-mode: soft-light;
+}
+.site-scene:has(#workspace:not([hidden]) #learn:not([hidden])) .scenery { display: none; }
+
+#workspace > main:has(> #learn:not([hidden])) {
+  margin: 0;
+  padding: clamp(28px, 3.5vw, 56px) 0 10px;
+  overflow-x: clip;
+}
+.workspace > main:has(> #learn:not([hidden]))::before,
+.workspace > main:has(> #learn:not([hidden]))::after {
+  content: '';
+  position: absolute;
+  inset: 37px auto auto 0;
+  width: clamp(43px, 6.3vw, 108px);
+  aspect-ratio: 180 / 230;
+  background: url('./home-redesign/ui-leaf-cluster.svg') center / 100% 100% no-repeat;
+  transform: translateX(-12%) rotate(39deg);
+  pointer-events: none;
+}
+.workspace > main:has(> #learn:not([hidden]))::after {
+  inset: 35px 0 auto auto;
+  transform: translateX(10%) scaleX(-1) rotate(32deg);
+}
+[data-theme='dark'] .workspace > main:has(> #learn:not([hidden]))::before,
+[data-theme='dark'] .workspace > main:has(> #learn:not([hidden]))::after { filter: brightness(.58) saturate(.83); }
+
+#workspace > main:has(> #learn:not([hidden])) > #heading {
+  position: relative;
+  width: max-content;
+  max-width: calc(100% - clamp(48px, 15.5vw, 300px));
+  margin: 0 auto 6px;
+  text-align: center;
+  font-size: clamp(2.2rem, 4.37vw, 5rem);
+  line-height: 1.04;
+  letter-spacing: -.03em;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+#workspace > main:has(> #learn:not([hidden])) > #heading::before {
+  content: '';
+  position: absolute;
+  inset: -25% calc(100% + 10px) auto auto;
+  width: clamp(32px, 4.5vw, 76px);
+  aspect-ratio: 1;
+  background: url('./learning-art/joy-rays.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+#learn {
+  position: relative;
+  width: min(calc(100% - clamp(24px, 4.3vw, 96px)), 1810px);
+  margin-inline: auto;
+  scroll-margin-top: 340px;
+}
+.learn-mode-intro {
+  position: relative;
+  z-index: 1;
+  max-width: min(100% - 48px, 78ch);
+  margin: 0 auto clamp(25px, 2.15vw, 39px);
+  text-align: center;
+  font-size: clamp(1.03rem, 1.85vw, 2.05rem);
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.learn-clouds {
+  display: flex;
+  position: absolute;
+  top: -28px;
+  right: 4%;
+  align-items: flex-start;
+  gap: 5px;
+  pointer-events: none;
+}
+.learn-clouds img { width: clamp(42px, 5vw, 84px); height: auto; }
+.learn-clouds img + img { width: clamp(32px, 3.7vw, 62px); margin-top: 42px; }
+[data-theme='dark'] .learn-clouds { opacity: .32; }
+
+.learn-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.45vw, 28px); }
+.learn-mode {
+  --panel-height: clamp(345px, 29.45vw, 535px);
+  --art-ratio: 1;
+  --art-width: 61%;
+  --art-bottom: 8px;
+  --button-width: 52%;
+  --panel-art: url('./home-redesign/ui-card-cream.svg');
+  --button-art: url('./home-redesign/ui-button-red.svg');
+  display: block;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: var(--panel-height);
+  border-radius: clamp(18px, 2.8vw, 50px);
+  color: #24170f;
+  background: var(--panel-art) center / 100% 100% no-repeat;
+  text-decoration: none;
+}
+.learn-mode-dialogue {
+  --art-ratio: 1.11;
+  --art-width: 64%;
+  --art-bottom: clamp(16px, 1.95vw, 34px);
+  --button-width: 58%;
+  --panel-art: url('./home-redesign/ui-card-sage.svg');
+  --button-art: url('./home-redesign/ui-button-green.svg');
+}
+[data-theme='dark'] .learn-mode {
+  color: #fff1d6;
+  background: #222d48;
+  border: 1px solid #9a815d;
+}
+[data-theme='dark'] .learn-mode-dialogue { background: #233632; }
+[data-theme='dark'] .learn-mode-art > img { filter: brightness(.82) saturate(.89); }
+.learn-mode-art {
+  display: block;
+  position: absolute;
+  inset: auto auto var(--art-bottom) 6px;
+  width: min(var(--art-width), calc((var(--panel-height) - var(--art-bottom) - 7px) * var(--art-ratio)));
+  container-type: inline-size;
+  pointer-events: none;
+}
+.learn-mode-art > img { display: block; width: 100%; height: auto; }
+.learn-speech {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 19%;
+  left: 68.6%;
+  width: 25.5%;
+  aspect-ratio: 3 / 2;
+  padding-block-end: 2cqi;
+  background: url('./learning-art/speech-cream.svg') center / contain no-repeat;
+  color: #24170f;
+  font-size: clamp(.86rem, 6.3cqi, 2.05rem);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.learn-speech-blue {
+  top: 38%;
+  left: 70%;
+  background-image: url('./learning-art/speech-blue.svg');
+}
+.learn-mode-copy {
+  position: relative;
+  margin-inline-start: 60%;
+  padding: clamp(24px, 3.05vw, 57px) clamp(8px, 1.3vw, 24px) clamp(72px, 7.4vw, 127px) 0;
+}
+.learn-mode-dialogue .learn-mode-copy { margin-inline-start: 63%; }
+.learn-mode h2 {
+  margin: 0 0 clamp(11px, 1.65vw, 30px);
+  font-size: clamp(1.65rem, 3.48vw, 3.9rem);
+  line-height: .99;
+  letter-spacing: -.035em;
+  overflow-wrap: normal;
+}
+.learn-mode-dialogue h2 { font-size: clamp(1.45rem, 2.83vw, 3.3rem); }
+.learn-mode-copy p { margin: 0; font-size: clamp(1rem, 1.8vw, 2rem); line-height: 1.2; }
+.learn-mode-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, .8vw, 14px);
+  position: absolute;
+  inset: auto 2.2% 3.25% auto;
+  width: var(--button-width);
+  min-height: clamp(52px, 5.15vw, 95px);
+  padding: 6px 12px 12px;
+  background: var(--button-art) center / 100% 100% no-repeat;
+  color: #fff9ef;
+  text-align: center;
+  font-size: clamp(1rem, 2.25vw, 2.5rem);
+  font-weight: 750;
+  line-height: 1.05;
+}
+.learn-mode-action img { width: clamp(17px, 2.35vw, 42px); height: auto; flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .learn-mode-action { transition: transform 160ms ease-out; }
+  .learn-mode:hover .learn-mode-action { transform: translateY(-2px); }
+  .learn-mode:active .learn-mode-action { transform: translateY(3px); }
+}
+
+.learn-route {
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  align-items: center;
+  height: clamp(60px, 6.35vw, 109px);
+  padding-inline: 4.5% 4%;
+  margin-top: clamp(5px, .75vw, 14px);
+  pointer-events: none;
+}
+.learn-route::before {
+  content: '';
+  position: absolute;
+  inset: 24% 7% 0;
+  background: url('./learning-art/route-dashes.svg') center / 100% 100% no-repeat;
+}
+.learn-route img { position: relative; width: clamp(80px, 9.9vw, 170px); height: 100%; object-fit: contain; }
+.learn-route img:last-child { width: clamp(88px, 12.4vw, 210px); }
+
+@media (max-width: 1200px) {
+  .learn-clouds { display: none; }
+}
+@media (max-width: 920px) {
+  .learn-mode-grid { grid-template-columns: minmax(0, 1fr); width: min(100%, 720px); margin-inline: auto; }
+  .learn-mode { --panel-height: clamp(275px, 53vw, 425px); }
+  .learn-mode-action { min-height: 55px; font-size: clamp(1rem, 3vw, 1.45rem); }
+  .learn-route { display: none; }
+}
+@media (max-width: 540px) {
+  #workspace > main:has(> #learn:not([hidden])) { padding: 26px 0 16px; }
+  #workspace > main:has(> #learn:not([hidden])) > #heading {
+    max-width: calc(100% - 28px);
+    font-size: clamp(1.8rem, 7.5vw, 2.45rem);
+  }
+  #workspace > main:has(> #learn:not([hidden])) > #heading::before,
+  .workspace > main:has(> #learn:not([hidden]))::before,
+  .workspace > main:has(> #learn:not([hidden]))::after { display: none; }
+  .learn-mode-intro { max-width: 100%; margin-bottom: 17px; }
+  .learn-mode { padding: 10px 12px 15px; min-height: 0; }
+  :root:not([data-theme='dark']) .learn-mode { border-image: var(--panel-art) 30 fill / 23px; background: none; }
+  .learn-mode-art { position: relative; inset: auto; width: min(85%, 265px); margin-inline: auto; }
+  .learn-mode-dialogue .learn-mode-art { width: min(89%, 280px); }
+  .learn-mode-copy, .learn-mode-dialogue .learn-mode-copy { margin: 0; padding: 12px 2px 14px; }
+  .learn-mode h2, .learn-mode-dialogue h2 { margin-bottom: 6px; font-size: clamp(1.45rem, 6.4vw, 1.95rem); }
+  .learn-mode h2 br { display: none; }
+  .learn-mode-action { position: relative; inset: auto; width: 100%; }
+}

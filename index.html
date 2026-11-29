@@ -12,8 +12,9 @@
   catch { /* Use the system preference if storage is unavailable. */ }
   root.dataset.theme = dark ? 'dark' : 'light';
 </script>
-<link rel="stylesheet" href="./app.css?v=50">
+<link rel="stylesheet" href="./app.css?v=51">
 <link rel="stylesheet" href="./home-redesign.css?v=6">
+<link rel="stylesheet" href="./learning.css?v=1">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
@@ -171,48 +172,39 @@
     <h1 id="heading" tabindex="-1">Обучение</h1>
     <a id="exitStudy" href="#learn" hidden>‹ К выбору режима</a>
     <section id="learn" hidden>
-      <p class="learn-mode-intro">Изучай новые слова по карточкам или тренируй разговорную речь в диалогах.</p>
+      <p class="learn-mode-intro">Учи новые слова, тренируй диалоги и читай интересные истории на китайском.</p>
+      <div class="learn-clouds" aria-hidden="true">
+        <img src="./learning-art/soft-cloud.svg" width="190" height="72" alt="">
+        <img src="./learning-art/soft-cloud.svg" width="190" height="72" alt="">
+      </div>
       <div class="learn-mode-grid">
-        <a class="learn-mode" href="#sets">
-          <h2>Карточки</h2>
-          <div class="learn-tile-postal" aria-hidden="true">
-            <img class="learn-tile-envelope" src="./home-art/corner-left.svg?v=2" alt="">
-            <img class="learn-tile-stamp" src="./home-art/paw-stamp.svg" alt="">
-            <img class="learn-tile-waves" src="./home-art/waves.svg" alt="">
-            <img class="learn-tile-waves learn-tile-waves-left" src="./home-art/waves.svg" alt="">
-            <img class="learn-tile-seal" src="./home-art/postmark.svg" alt="">
-          </div>
+        <a class="learn-mode" href="#sets" aria-labelledby="learnCardsTitle learnCardsAction">
           <span class="learn-mode-art" aria-hidden="true">
-            <img src="./learn-mark-airmail.png" width="1280" height="1280" alt="">
+            <img src="./learning-art/learning-mark-cards.webp" width="920" height="920" alt="">
           </span>
-          <div class="learn-mode-side">
-            <div class="learn-samples" aria-hidden="true">
-              <span><strong lang="zh-CN">猫</strong>(Кот)<small><i>♪</i><i>✓</i></small></span>
-              <span><strong lang="zh-CN">邮局</strong>(Почта)<small><i>♪</i><i>✓</i></small></span>
-            </div>
-            <p>Изучай слова и фразы</p>
-            <span class="landing-button primary">Начать учить</span>
+          <div class="learn-mode-copy">
+            <h2 id="learnCardsTitle">Карточки</h2>
+            <p>Изучай новые слова и выражения в игровой форме.</p>
           </div>
+          <span class="learn-mode-action" id="learnCardsAction">Начать учить <img src="./home-redesign/ui-arrow-white.svg" width="38" height="26" alt=""></span>
         </a>
-        <a class="learn-mode learn-mode-dialogue" href="#dialogue">
-          <h2>Диалоги и рассказы</h2>
-          <div class="learn-tile-postal" aria-hidden="true">
-            <img class="learn-small-letter" src="./home-art/letter.svg" alt="">
-            <img class="learn-tile-waves" src="./home-art/waves.svg" alt="">
-          </div>
+        <a class="learn-mode learn-mode-dialogue" href="#dialogue" aria-labelledby="learnDialogueTitle learnDialogueAction">
           <span class="learn-mode-art" aria-hidden="true">
-            <img src="./learn-bao-counter.png" width="1280" height="1280" alt="">
-            <span class="learn-counter-label">POST</span>
+            <img src="./learning-art/learning-bao-letter.webp" width="920" height="829" alt="">
+            <span class="learn-speech" lang="zh-CN">你好!</span>
+            <span class="learn-speech learn-speech-blue" lang="zh-CN">我很好!</span>
           </span>
-          <div class="learn-mode-side">
-            <div class="learn-bubbles" aria-hidden="true">
-              <span><b lang="zh-CN">你好!</b> (Привет)</span>
-              <span>Куда ты идёшь?</span>
-            </div>
-            <p>Практикуй общение и читай истории</p>
-            <span class="landing-button">Открыть диалоги</span>
+          <div class="learn-mode-copy">
+            <h2 id="learnDialogueTitle">Диалоги<br> и рассказы</h2>
+            <p>Читай диалоги и практикуй китайский в живых историях.</p>
           </div>
+          <span class="learn-mode-action" id="learnDialogueAction">Открыть диалоги <img src="./home-redesign/ui-arrow-white.svg" width="38" height="26" alt=""></span>
         </a>
+      </div>
+      <div class="learn-route" aria-hidden="true">
+        <img src="./learning-art/route-sign.svg" width="200" height="146" alt="">
+        <img src="./learning-art/route-envelope.svg" width="200" height="148" alt="">
+        <img src="./learning-art/route-map.svg" width="230" height="148" alt="">
       </div>
     </section>
     <section id="sets" hidden>
