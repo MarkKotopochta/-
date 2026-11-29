@@ -697,77 +697,85 @@ function renderLearning() {
   }));
 }
 function renderVocabularyOverview() {
-  function tile(id, available, wide = false) {
+  function tile(id) {
     const set = sets[id];
+    const available = hasSetAccess(id);
     const row = document.createElement('li');
-    if (wide) row.className = 'vocabulary-set-wide';
     const link = document.createElement('a');
     link.className = 'vocabulary-set';
     link.href = available ? '#vocabulary/' + id : '#shop';
-    const art = document.createElement('span');
-    art.className = 'postal-art art-' + id;
-    art.setAttribute('aria-hidden', 'true');
-    const title = document.createElement('strong');
-    title.textContent = set.title;
-    const count = document.createElement('span');
-    count.className = 'vocabulary-set-count';
-    count.textContent = set.items.length + ' слов';
-    const info = document.createElement('div');
-    info.append(title, count);
+    link.dataset.available = available;
     const visual = document.createElement('div');
     visual.className = 'vocabulary-set-visual';
     visual.dataset.set = id;
-    const mascots = document.createElement('span');
-    mascots.className = 'vocabulary-mascots';
-    mascots.setAttribute('aria-hidden', 'true');
-    for (const mascot of id === 'introduction' ? ['mark', 'bao'] : [id === 'travel' || id === 'time' ? 'bao' : 'mark']) {
-      const image = document.createElement('img');
-      image.src = './' + mascot + '.svg?v=2';
-      image.alt = '';
-      mascots.append(image);
+    visual.setAttribute('aria-hidden', 'true');
+    const pictorialTopic = ['food', 'travel', 'introduction'].includes(id);
+    const art = document.createElement('img');
+    art.className = 'vocabulary-set-art' + (pictorialTopic ? ' vocabulary-set-scene' : '');
+    art.src = './vocabulary-art/topic-' + id + (pictorialTopic ? '.webp' : '.svg');
+    art.alt = '';
+    visual.append(art);
+    if (id === 'travel' || id === 'introduction') {
+      const decorations = document.createElement('span');
+      decorations.className = 'vocabulary-set-decoration';
+      const labels = id === 'travel' ? ['北京'] : ['你好!', '我很好!'];
+      for (const text of labels) {
+        const label = document.createElement('span');
+        label.lang = 'zh-CN';
+        label.textContent = text;
+        decorations.append(label);
+      }
+      visual.append(decorations);
     }
-    visual.append(mascots, art, info);
-    link.append(visual);
+    if (!available) {
+      link.setAttribute('aria-label', set.title + ', набор закрыт. Открыть в магазине');
+      const lock = document.createElement('img');
+      lock.className = 'vocabulary-set-lock';
+      lock.src = './vocabulary-art/lock.svg';
+      lock.alt = '';
+      visual.append(lock);
+    }
     const footer = document.createElement('div');
     footer.className = 'vocabulary-set-footer';
+    const title = document.createElement('strong');
+    title.textContent = set.title;
     const caption = document.createElement('span');
     caption.className = 'vocabulary-set-status';
+    const meter = document.createElement('div');
+    meter.className = 'vocabulary-set-meter';
     if (available) {
       const known = set.items.filter(item => marks.get(item) === 'known').length;
       const progress = document.createElement('progress');
       progress.max = set.items.length;
       progress.value = known;
       progress.setAttribute('aria-label', 'Изучено в наборе «' + set.title + '»');
-      caption.textContent = 'Изучено: ' + known + '/' + set.items.length;
-      const meter = document.createElement('div');
-      meter.append(progress, caption);
-      const action = document.createElement('span');
-      action.className = 'landing-button primary';
-      action.textContent = 'Открыть';
-      footer.append(meter, action);
+      caption.textContent = 'Изучено: ' + known + ' из ' + set.items.length;
+      const percent = document.createElement('span');
+      percent.textContent = Math.round(known / set.items.length * 100) + '%';
+      percent.setAttribute('aria-hidden', 'true');
+      meter.append(progress, percent);
     } else {
-      caption.textContent = 'Открыть в магазине';
-      footer.append(caption);
+      caption.textContent = 'Набор закрыт';
+      const track = document.createElement('span');
+      track.className = 'vocabulary-set-track';
+      track.setAttribute('aria-hidden', 'true');
+      meter.append(track);
     }
-    link.append(footer);
+    footer.append(title, caption, meter);
+    link.append(visual, footer);
     row.append(link);
     return row;
   }
   const ids = Object.keys(sets);
   const locked = ids.filter(id => !hasSetAccess(id));
   const owned = ids.filter(hasSetAccess);
-  byId('ownedWordSets').replaceChildren(...owned.map((id, index) =>
-    tile(id, true, id === 'introduction' && index === 2)));
-  byId('lockedWordSets').replaceChildren(...locked.map(id => tile(id, false)));
-  byId('lockedWordGroup').hidden = !locked.length;
+  byId('ownedWordSets').replaceChildren(...owned.map(tile));
+  byId('lockedWordSets').replaceChildren(...locked.map(tile));
+  byId('lockedWordSets').hidden = !locked.length;
   const items = new Set(owned.flatMap(id => sets[id].items));
   const known = [...items].filter(id => marks.get(id) === 'known').length;
-  byId('vocabularyKnown').textContent = known;
-  byId('vocabularyRemaining').textContent = items.size - known;
-  byId('vocabularyTotal').textContent = items.size;
-  byId('vocabularyProgress').max = items.size || 1;
-  byId('vocabularyProgress').value = known;
-  byId('vocabularyMarker').style.setProperty('--word-progress', (items.size ? known / items.size : 0) * 100 + '%');
+  byId('vocabularyKnown').textContent = counted(known, ['слово', 'слова', 'слов']);
+  byId('vocabularyRemaining').textContent = counted(items.size - known, ['слово', 'слова', 'слов']);
 }
 function renderVocabulary() {
     const query = byId('search').value.trim().toLocaleLowerCase();

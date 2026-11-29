@@ -12,9 +12,10 @@
   catch { /* Use the system preference if storage is unavailable. */ }
   root.dataset.theme = dark ? 'dark' : 'light';
 </script>
-<link rel="stylesheet" href="./app.css?v=51">
+<link rel="stylesheet" href="./app.css?v=52">
 <link rel="stylesheet" href="./home-redesign.css?v=6">
 <link rel="stylesheet" href="./learning.css?v=1">
+<link rel="stylesheet" href="./vocabulary-overview.css?v=1">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
@@ -315,31 +316,26 @@
     <section id="vocabulary" hidden>
       <div id="vocabularyOverview" class="vocabulary-overview">
         <div class="vocabulary-layout">
-          <div class="vocabulary-intro">
-            <h1 id="vocabularyHeading" tabindex="-1">Мой словарь</h1>
-            <p>Учи слова по темам с пушистыми почтальонами!</p>
-          </div>
-          <ul id="ownedWordSets" class="vocabulary-grid" aria-label="Мои наборы"></ul>
-          <section id="lockedWordGroup" aria-labelledby="lockedWordsHeading">
-            <h2 id="lockedWordsHeading">Заблокированные наборы</h2>
-            <ul id="lockedWordSets" class="vocabulary-grid"></ul>
-          </section>
-          <aside class="vocabulary-stats" aria-labelledby="vocabularyStatsTitle">
-            <h2 id="vocabularyStatsTitle">Статистика</h2>
-            <p>Прогресс изучения</p>
-            <dl class="vocabulary-totals">
-              <div><dt>Изучено</dt><dd id="vocabularyKnown">0</dd></div>
-              <div><dt>Не изучено</dt><dd id="vocabularyRemaining">0</dd></div>
-            </dl>
-            <label for="vocabularyProgress">Общий путь</label>
-            <div class="vocabulary-route">
-              <img id="vocabularyMarker" src="./mark.svg?v=2" alt="">
-              <progress id="vocabularyProgress" max="1" value="0"></progress>
-              <span>0</span><span id="vocabularyTotal">0</span>
+          <div class="vocabulary-catalogue">
+            <div class="vocabulary-intro">
+              <h1 id="vocabularyHeading" tabindex="-1">Мой словарь</h1>
+              <p>Твои тематические наборы слов. Изучай, пополняй и отслеживай прогресс!</p>
             </div>
-            <img class="vocabulary-delivery-stamp" src="./home-art/paw-stamp.svg" alt="">
-            <a class="landing-button" href="#vocabulary/all">Открыть словарь</a>
-            <a class="vocabulary-back" href="#vocabulary/collection">Копилка слов</a>
+            <ul id="ownedWordSets" class="vocabulary-grid" aria-label="Мои наборы"></ul>
+            <ul id="lockedWordSets" class="vocabulary-grid" aria-label="Закрытые наборы"></ul>
+          </div>
+          <aside class="vocabulary-stats" aria-labelledby="vocabularyStatsTitle">
+            <div class="vocabulary-stats-panel">
+              <h2 id="vocabularyStatsTitle">Статистика</h2>
+              <dl class="vocabulary-totals">
+                <div><dt>Изучено</dt><dd id="vocabularyKnown">0 слов</dd></div>
+                <div><dt>Осталось</dt><dd id="vocabularyRemaining">0 слов</dd></div>
+              </dl>
+              <img class="vocabulary-route" src="./vocabulary-art/dictionary-route.webp" width="900" height="414" alt="">
+              <a class="vocabulary-action vocabulary-action-main" href="#vocabulary/all">Открыть словарь <img src="./home-redesign/ui-arrow-white.svg" width="38" height="26" alt=""></a>
+              <a class="vocabulary-action vocabulary-action-secondary" href="#vocabulary/collection"><img src="./home-redesign/nav-learn.svg" alt="">Копилка слов</a>
+            </div>
+            <img class="vocabulary-loskutic" src="./vocabulary-art/dictionary-loskutic.webp" width="750" height="244" alt="">
           </aside>
         </div>
       </div>
@@ -509,6 +505,6 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=44"></script>
+<script type="module" src="./app.mjs?v=45"></script>
 </body>
 </html>
