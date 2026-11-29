@@ -213,38 +213,34 @@ body:has(#workspace:not([hidden]) #shop:not([hidden]))::before {
   font-size: clamp(.68rem, 4.28cqi, 1.42rem);
   line-height: 1;
 }
-.shop-future-description { flex-basis: 100%; font-size: clamp(.73rem, 3.45cqi, 1.22rem); font-weight: 450; line-height: 1.22; }
+.shop-future-detail { display: grid; flex-basis: 100%; min-width: 0; margin-top: 3px; }
+.shop-future-detail > * { grid-area: 1 / 1; }
+.shop-future-description { font-size: clamp(.73rem, 3.45cqi, 1.22rem); font-weight: 450; line-height: 1.22; }
+.shop-future[aria-expanded='true'] .shop-future-description { visibility: hidden; }
 .shop-future-hint {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: clamp(32px, 12cqi, 60px) 1fr;
+  grid-template-columns: clamp(22px, 7.3cqi, 42px) minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  width: min(100%, 380px);
-  min-height: 78px;
-  margin-inline-start: auto;
-  padding: 18px 15px 9px;
+  gap: clamp(4px, 1.35cqi, 8px);
+  padding: 5px clamp(5px, 1.45cqi, 9px);
+  border: 1px solid #b68e5e;
+  border-radius: 10px;
+  background: #fff6e2;
   color: #26180f;
-  font-size: clamp(.83rem, 4.1cqi, 1.16rem);
+  font-size: clamp(.75rem, 3.15cqi, 1.06rem);
   font-weight: 650;
-  line-height: 1.24;
+  line-height: 1.25;
+  overflow-wrap: break-word;
 }
-.shop-future-hint::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  transform: scaleY(-1);
-  background: url('./shop-redesign-art/tooltip.svg') center / 100% 100% no-repeat;
-}
-.shop-future-hint img { display: block; width: 100%; max-height: 60px; object-fit: contain; }
+/* Keep the same grid height with the note open or closed. */
+#shop .shop-future-hint[hidden] { display: grid !important; visibility: hidden; }
+.shop-future-hint img { display: block; width: 100%; max-height: 42px; object-fit: contain; }
 [data-theme='dark'] .shop-future { border: 1px solid #8d785e; background: #26344a; color: #fff1d6; }
 [data-theme='dark'] .shop-future:is(:hover, :focus-visible, [aria-expanded='true']) { border-color: #f0c36b; }
 @media (prefers-reduced-motion: no-preference) {
-  .shop-future, .shop-set { transition: transform 160ms ease-out; }
-  .shop-future:hover, .shop-set:hover { transform: translateY(-2px); }
-  .shop-future:active, .shop-set:active { transform: translateY(2px); }
+  .shop-set { transition: transform 160ms ease-out; }
+  .shop-set:hover { transform: translateY(-2px); }
+  .shop-set:active { transform: translateY(2px); }
 }
 @media (min-width: 1181px) {
   .shop-scene {
