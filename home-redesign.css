@@ -82,8 +82,8 @@
 .redesign-counter { z-index: 4; left: 43%; width: 27%; bottom: 10%; }
 .redesign-sign { left: 57%; width: 21%; top: 29%; text-align: center; color: #321a0c; font-weight: 800; font-size: clamp(.65rem, 1.5vw, 1.55rem); }
 .home-cat-wrap { position: absolute; left: var(--cat-x); bottom: var(--cat-y); width: var(--cat-width); }
-.home-cat-otlichnik { --cat-x: 15%; --cat-y: 65%; --cat-width: 15%; }
-.home-cat-pushinka { --cat-x: 28%; --cat-y: 65%; --cat-width: 15%; }
+.home-cat-otlichnik { --cat-x: 16.5%; --cat-y: 63.5%; --cat-width: 15%; }
+.home-cat-pushinka { --cat-x: 29%; --cat-y: 63.5%; --cat-width: 15%; }
 .home-cat-ugolyok { --cat-x: 28%; --cat-y: 10%; --cat-width: 17%; }
 .home-cat-mark { --cat-x: 40%; --cat-y: 13%; --cat-width: 24%; }
 .home-cat-bao { --cat-x: 63%; --cat-y: 11%; --cat-width: 20%; }
