@@ -14,7 +14,9 @@ const masteredWordsKey = 'kotopochta-mastered-words';
 const profileNameKey = 'kotopochta-profile-name';
 const wordCollectionKey = 'kotopochta-dialogue-words';
 const promotionEndsAt = Date.parse('2027-02-01T00:00:00+03:00');
-const promotionMessage = 'До 1 февраля 2027 года любой набор можно открыть бесплатно. Нажми на карточку нужного набора.';
+const promotionDate = new Intl.DateTimeFormat('ru', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Moscow',
+}).format(promotionEndsAt).replace(/\sг\.$/, ' года');
 function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }
@@ -1349,11 +1351,14 @@ function updateCardSetOptions() {
   else byId('cardSet').value = currentSet;
 }
 function renderShop() {
+  showShopHint();
   const temporaryAccess = promotionActive();
   byId('shopAccess').textContent = temporaryAccess
-    ? promotionMessage
+    ? 'До ' + promotionDate + ' — бесплатно'
     : 'Твои три стартовых набора уже доступны в «Обучении».';
-  const setIds = Object.keys(sets).filter(id => !chosen.has(id));
+  byId('shopAccess').toggleAttribute('data-promotion', temporaryAccess);
+  const setIds = Object.keys(sets).filter(id => !hasSetAccess(id));
+  byId('shopEmpty').hidden = setIds.length > 0;
   byId('testSets').replaceChildren(...setIds.map(id => {
     const row = document.createElement('li');
     const card = document.createElement('button');
@@ -1361,9 +1366,12 @@ function renderShop() {
     card.type = 'button';
     card.setAttribute('aria-haspopup', 'dialog');
     const set = sets[id];
-    const art = document.createElement('span');
-    art.className = 'postal-art art-' + id;
-    art.setAttribute('aria-hidden', 'true');
+    const art = document.createElement('img');
+    art.className = 'shop-set-art';
+    art.src = './shop-redesign-art/parcel-' + id + '.webp';
+    art.width = 690;
+    art.height = 494;
+    art.alt = '';
     const title = document.createElement('strong');
     title.textContent = set.title;
     const chinese = document.createElement('span');
@@ -1372,15 +1380,16 @@ function renderShop() {
     chinese.textContent = set.chinese;
     const caption = document.createElement('span');
     caption.className = 'shop-set-count';
-    caption.textContent = set.items.length + ' слов';
+    caption.textContent = counted(set.items.length, ['слово', 'слова', 'слов']);
     const availability = document.createElement('span');
     availability.className = 'shop-availability';
-    availability.textContent = hasSetAccess(id) ? 'Открыт' : temporaryAccess ? 'Открыть бесплатно' : 'Недоступно';
+    availability.textContent = temporaryAccess ? 'Открыть бесплатно' : 'Недоступно';
+    availability.toggleAttribute('data-claim', temporaryAccess);
     card.onclick = () => {
-      if (promotionActive()) {
+      shopPackClaimed = promotionActive();
+      if (shopPackClaimed) {
         claimedSets.add(id);
         save(claimedSetsKey, [...claimedSets]);
-        availability.textContent = 'Открыт';
       }
       openShopGift(set.title);
     };
@@ -1390,9 +1399,44 @@ function renderShop() {
   }));
 }
 const shopFilters = byId('shopFilters');
+let activeShopHint;
+function showShopHint(button) {
+  if (activeShopHint) {
+    activeShopHint.setAttribute('aria-expanded', 'false');
+    byId(activeShopHint.getAttribute('aria-controls')).hidden = true;
+  }
+  activeShopHint = button;
+  if (button) {
+    button.setAttribute('aria-expanded', 'true');
+    byId(button.getAttribute('aria-controls')).hidden = false;
+  }
+}
+for (const button of byId('shop').querySelectorAll('.shop-future')) {
+  const card = button.closest('.shop-extra');
+  card.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') showShopHint(button);
+  });
+  card.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && activeShopHint === button && !button.matches(':focus-visible')) showShopHint();
+  });
+  button.addEventListener('focus', () => {
+    if (button.matches(':focus-visible')) showShopHint(button);
+  });
+  button.addEventListener('blur', () => {
+    if (activeShopHint === button) showShopHint();
+  });
+  button.addEventListener('click', () => showShopHint(activeShopHint === button ? undefined : button));
+}
+document.addEventListener('pointerdown', event => {
+  if (activeShopHint && !activeShopHint.closest('.shop-extra').contains(event.target)) showShopHint();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && activeShopHint) showShopHint();
+});
 shopFilters.addEventListener('click', event => {
   const filter = event.target.closest('button')?.dataset.shopFilter;
   if (!filter) return;
+  showShopHint();
   for (const button of shopFilters.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.shopFilter === filter));
   }
@@ -1401,10 +1445,18 @@ shopFilters.addEventListener('click', event => {
   }
 });
 const shopGift = byId('shopGift');
+let shopPackClaimed = false;
+shopGift.addEventListener('close', () => {
+  if (!shopPackClaimed) return;
+  shopPackClaimed = false;
+  if (location.hash !== '#shop') return;
+  renderShop();
+  (byId('testSets').querySelector('button') ?? byId('shopPacksHeading')).focus({ preventScroll: true });
+});
 function openShopGift(setTitle) {
   byId('shopGiftAccess').textContent = promotionActive()
-    ? 'Набор «' + setTitle + '» открыт бесплатно до 1 февраля 2027 года. Теперь его можно найти в «Обучении».'
-    : 'Бесплатный доступ ко всем наборам завершился 1 февраля 2027 года.';
+    ? 'Набор «' + setTitle + '» открыт бесплатно до ' + promotionDate + '. Теперь его можно найти в «Обучении».'
+    : 'Бесплатный доступ ко всем наборам завершился ' + promotionDate + '.';
   shopGift.showModal();
 }
 byId('closeShopGift').onclick = () => shopGift.close();

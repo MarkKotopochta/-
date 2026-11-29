@@ -12,10 +12,11 @@
   catch { /* Use the system preference if storage is unavailable. */ }
   root.dataset.theme = dark ? 'dark' : 'light';
 </script>
-<link rel="stylesheet" href="./app.css?v=52">
+<link rel="stylesheet" href="./app.css?v=53">
 <link rel="stylesheet" href="./home-redesign.css?v=6">
 <link rel="stylesheet" href="./learning.css?v=1">
 <link rel="stylesheet" href="./vocabulary-overview.css?v=1">
+<link rel="stylesheet" href="./shop-redesign.css?v=1">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
@@ -364,48 +365,62 @@
     <section id="shop" hidden>
       <div class="shop-banner">
         <div class="shop-banner-inner">
-          <div class="shop-scene" aria-hidden="true">
-            <span class="shop-stall"></span>
-            <span class="shop-awning"></span>
-            <span class="postal-art art-letter shop-letter"></span>
-            <span class="shop-mark"></span>
-            <span class="shop-counter"></span>
-          </div>
           <div class="shop-banner-copy">
             <h1 id="shopHeading" tabindex="-1">Магазин Котопочты</h1>
             <p>Новые темы для занятий и подписка на дополнительные возможности.</p>
+          </div>
+          <div class="shop-scene" aria-hidden="true">
+            <img src="./shop-redesign-art/shop-hero.webp" width="1860" height="587" alt="">
+            <span>Котопочта</span>
           </div>
         </div>
       </div>
       <div class="shop-catalogue">
         <div id="shopFilters" class="shop-filters" role="group" aria-label="Разделы магазина">
           <button type="button" data-shop-filter="all" aria-pressed="true">Всё</button>
-          <button type="button" data-shop-filter="packs" aria-pressed="false">Наборы слов</button>
-          <button type="button" data-shop-filter="subscription" aria-pressed="false">Подписка</button>
-          <button type="button" data-shop-filter="costumes" aria-pressed="false">Костюмы</button>
-          <button type="button" data-shop-filter="avatars" aria-pressed="false">Аватары</button>
+          <button type="button" data-shop-filter="packs" aria-pressed="false"><img src="./shop-redesign-art/filter-packs.svg" alt="">Наборы слов</button>
+          <button type="button" data-shop-filter="subscription" aria-pressed="false"><img src="./shop-redesign-art/filter-subscription.svg" alt="">Подписка</button>
+          <button type="button" data-shop-filter="costumes" aria-pressed="false"><img src="./shop-redesign-art/filter-costumes.svg" alt="">Костюмы</button>
+          <button type="button" data-shop-filter="avatars" aria-pressed="false"><img src="./shop-redesign-art/filter-avatars.svg" alt="">Аватары</button>
         </div>
-        <section class="shop-packs" data-shop-section="packs" aria-labelledby="shopPacksHeading">
-          <h2 id="shopPacksHeading">Наборы слов</h2>
-          <p id="shopAccess"></p>
-          <ul id="testSets"></ul>
-        </section>
-        <div class="shop-extras">
-          <section class="shop-extra shop-subscription" data-shop-section="subscription" aria-labelledby="shopSubscriptionHeading">
-            <span class="postal-art art-talk" aria-hidden="true"></span>
-            <div>
-              <h2 id="shopSubscriptionHeading">Подписка</h2>
-              <p>Готовим ИИ-диалоги на твою тему, словарь по уровням HSK и пояснения грамматики в диалогах.</p>
+        <div class="shop-columns">
+          <section class="shop-packs" data-shop-section="packs" aria-labelledby="shopPacksHeading">
+            <div class="shop-packs-heading">
+              <h2 id="shopPacksHeading" tabindex="-1">Наборы слов</h2>
+              <p id="shopAccess"></p>
             </div>
+            <ul id="testSets"></ul>
+            <p id="shopEmpty" hidden>Все дополнительные наборы открыты.</p>
           </section>
-          <section class="shop-extra" data-shop-section="costumes" aria-labelledby="shopCostumesHeading">
-            <img src="./mark.svg?v=2" alt="">
-            <div><h2 id="shopCostumesHeading">Костюмы</h2><p class="shop-soon">Скоро</p></div>
-          </section>
-          <section class="shop-extra" data-shop-section="avatars" aria-labelledby="shopAvatarsHeading">
-            <img src="./bao-head.svg" alt="">
-            <div><h2 id="shopAvatarsHeading">Аватары</h2><p class="shop-soon">Скоро</p></div>
-          </section>
+          <div class="shop-extras">
+            <section class="shop-extra shop-subscription" data-shop-section="subscription" aria-labelledby="shopSubscriptionHeading">
+              <button class="shop-future" type="button" aria-labelledby="shopSubscriptionHeading" aria-describedby="shopSubscriptionHint" aria-controls="shopSubscriptionHint" aria-expanded="false">
+                <img src="./shop-redesign-art/future-subscription.webp" width="370" height="294" alt="">
+                <span class="shop-future-copy"><strong id="shopSubscriptionHeading">Подписка</strong><span class="shop-soon">Скоро</span><span class="shop-future-description">Готовим ИИ-диалоги на твою тему, словарь по уровням HSK и пояснения грамматики в диалогах.</span></span>
+              </button>
+              <div class="shop-future-hint" id="shopSubscriptionHint" role="tooltip" hidden>
+                <img src="./home-redesign/brand-mark-bust.webp" alt=""><span>Скоро здесь появится подписка с дополнительными возможностями!</span>
+              </div>
+            </section>
+            <section class="shop-extra" data-shop-section="costumes" aria-labelledby="shopCostumesHeading">
+              <button class="shop-future" type="button" aria-labelledby="shopCostumesHeading" aria-describedby="shopCostumesHint" aria-controls="shopCostumesHint" aria-expanded="false">
+                <img src="./shop-redesign-art/future-costumes.webp" width="370" height="273" alt="">
+                <span class="shop-future-copy"><strong id="shopCostumesHeading">Костюмы</strong><span class="shop-soon">Скоро</span></span>
+              </button>
+              <div class="shop-future-hint" id="shopCostumesHint" role="tooltip" hidden>
+                <img src="./home-redesign/brand-mark-bust.webp" alt=""><span>Скоро здесь появятся новые костюмы!</span>
+              </div>
+            </section>
+            <section class="shop-extra" data-shop-section="avatars" aria-labelledby="shopAvatarsHeading">
+              <button class="shop-future" type="button" aria-labelledby="shopAvatarsHeading" aria-describedby="shopAvatarsHint" aria-controls="shopAvatarsHint" aria-expanded="false">
+                <img src="./shop-redesign-art/future-avatars.webp" width="370" height="224" alt="">
+                <span class="shop-future-copy"><strong id="shopAvatarsHeading">Аватары</strong><span class="shop-soon">Скоро</span></span>
+              </button>
+              <div class="shop-future-hint" id="shopAvatarsHint" role="tooltip" hidden>
+                <img src="./home-redesign/brand-mark-bust.webp" alt=""><span>Скоро здесь появятся новые аватары!</span>
+              </div>
+            </section>
+          </div>
         </div>
       </div>
     </section>
@@ -505,6 +520,6 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=46"></script>
+<script type="module" src="./app.mjs?v=47"></script>
 </body>
 </html>
