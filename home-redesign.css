@@ -61,10 +61,11 @@
 [data-theme=dark] #topHeader .header-actions { color: #fff1d6; background: #20263a; border-color: #776b63; }
 [data-theme=dark] #topHeader .landing-nav a[aria-current] { color: #291905; background: #f5d69a; }
 
-body[data-home-view]::before { mask: linear-gradient(#000 0 0) top / 100% var(--frame-top) no-repeat; }
-body[data-home-view] .scenery { display: none; }
-body[data-home-view] .site-scene { background: linear-gradient(#fff5e649, #fff5e63b), url('./paper.png') center / 720px; }
-[data-theme=dark] body[data-home-view] .site-scene { background: #171c2f url('./paper.png') center / 720px; background-blend-mode: soft-light; }
+:root[data-home-view] body::before { mask: linear-gradient(#000 0 0) top / 100% var(--frame-top) no-repeat; }
+:root[data-home-view] .scenery,
+:root:not([data-home-view]) #landing { display: none; }
+:root[data-home-view] .site-scene { background: linear-gradient(#fff5e649, #fff5e63b), url('./paper.png') center / 720px; }
+:root[data-home-view][data-theme=dark] .site-scene { background: #171c2f url('./paper.png') center / 720px; background-blend-mode: soft-light; }
 #landing .landing-paper { padding: 8px clamp(14px, 4vw, 72px) 32px; }
 #landing .landing-content { width: min(100%, 1510px); }
 #landing .landing-hero { grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr); gap: 0; }

@@ -86,7 +86,7 @@ function setTheme(dark) {
   byId('theme').textContent = label;
   byId('theme').setAttribute('aria-label', label);
 }
-setTheme(load('kotopochta-dark', matchMedia('(prefers-color-scheme: dark)').matches));
+setTheme(document.documentElement.dataset.theme === 'dark');
 byId('theme').onclick = () => {
   const dark = document.documentElement.dataset.theme !== 'dark';
   setTheme(dark);
@@ -1428,7 +1428,7 @@ function updateTopHeader(page) {
 }
 function showDestination(focus) {
   const isLanding = !location.hash || ['#home', '#how'].includes(location.hash);
-  document.body.toggleAttribute('data-home-view', isLanding);
+  document.documentElement.toggleAttribute('data-home-view', isLanding);
   if (!isLanding && activeCat) {
     pinnedCat = undefined;
     showHomeCat();

@@ -1,10 +1,19 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-home-view>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Котопочта · Китайский</title>
+<script>
+  // Set the route and saved theme before the first paint.
+  const root = document.documentElement;
+  root.toggleAttribute('data-home-view', ['', '#home', '#how'].includes(location.hash));
+  let dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  try { dark = JSON.parse(localStorage.getItem('kotopochta-dark')) ?? dark; }
+  catch { /* Use the system preference if storage is unavailable. */ }
+  root.dataset.theme = dark ? 'dark' : 'light';
+</script>
 <link rel="stylesheet" href="./app.css?v=49">
-<link rel="stylesheet" href="./home-redesign.css?v=1">
+<link rel="stylesheet" href="./home-redesign.css?v=2">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
@@ -508,6 +517,6 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=41"></script>
+<script type="module" src="./app.mjs?v=42"></script>
 </body>
 </html>
