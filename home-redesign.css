@@ -71,7 +71,7 @@
 #landing .landing-hero { grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr); gap: 0; }
 .redesign-hero-copy { position: relative; z-index: 1; }
 #landing .landing-hero h1 { font-size: clamp(2rem, 3.75vw, 4.1rem); margin-bottom: 14px; }
-#landing .landing-hero p { font-size: clamp(1rem, 1.75vw, 1.75rem); margin-bottom: clamp(16px, 2.9vw, 37px); }
+#landing .redesign-hero-copy > p { font-size: clamp(1rem, 1.75vw, 1.75rem); margin-bottom: clamp(16px, 2.9vw, 37px); }
 #landing .landing-actions { gap: 9px 13px; }
 #landing .landing-actions .landing-button { min-height: 49px; padding: 9px 15px; border-radius: 12px; gap: 8px; font-size: clamp(.87rem, 1.43vw, 1.35rem); }
 #landing .landing-actions .primary { background: #ae291f; }
@@ -123,7 +123,7 @@
   z-index: 8;
   bottom: 91%;
   left: 50%;
-  width: clamp(164px, 17vw, 236px);
+  width: min(21rem, calc(100vw - 24px));
   transform: translateX(-50%);
   padding: 9px 11px;
   border: 1px solid #ad8e65;
@@ -132,9 +132,12 @@
   color: #2a1a12;
   background: #fff4dd;
   line-height: 1.36;
-  font-size: .81rem;
+  font-size: .9375rem;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
 }
-.home-cat-info p { margin: 3px 0 0; }
+.home-cat-info p { max-width: none; margin: 3px 0 0; overflow-wrap: inherit; }
 .home-cat-loskutic .home-cat-info { left: auto; right: 0; transform: none; }
 .home-cat-otlichnik .home-cat-info, .home-cat-pushinka .home-cat-info { top: 94%; bottom: auto; }
 .home-cat-otlichnik .home-cat-info { left: 0; transform: none; }

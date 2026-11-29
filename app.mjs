@@ -149,6 +149,19 @@ function renderHomeProgress() {
 const catScene = byId('homeCatScene');
 let activeCat;
 let pinnedCat;
+function fitHomeCatInfo() {
+  if (!activeCat) return;
+  const info = byId(activeCat.getAttribute('aria-controls'));
+  info.style.translate = '';
+  const bounds = info.getBoundingClientRect();
+  const cat = activeCat.getBoundingClientRect();
+  const top = byId('topHeader').getBoundingClientRect().bottom;
+  const { clientWidth, clientHeight } = document.documentElement;
+  if (cat.bottom <= top || cat.top >= clientHeight) return;
+  const x = Math.max(12 - bounds.left, Math.min(0, clientWidth - 12 - bounds.right));
+  const y = Math.max(top + 8 - bounds.top, Math.min(0, clientHeight - 8 - bounds.bottom));
+  info.style.translate = `${x}px ${y}px`;
+}
 function showHomeCat(button) {
   if (activeCat) {
     activeCat.setAttribute('aria-expanded', 'false');
@@ -158,6 +171,7 @@ function showHomeCat(button) {
   if (button) {
     button.setAttribute('aria-expanded', 'true');
     byId(button.getAttribute('aria-controls')).hidden = false;
+    fitHomeCatInfo();
   }
 }
 for (const button of catScene.querySelectorAll('.home-cat')) {
@@ -182,6 +196,8 @@ for (const button of catScene.querySelectorAll('.home-cat')) {
     showHomeCat(pinnedCat);
   });
 }
+window.addEventListener('resize', fitHomeCatInfo);
+window.addEventListener('scroll', fitHomeCatInfo, { passive: true });
 document.addEventListener('pointerdown', event => {
   if (activeCat && !activeCat.parentElement.contains(event.target)) {
     pinnedCat = undefined;
