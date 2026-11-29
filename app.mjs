@@ -713,6 +713,7 @@ function renderVocabularyOverview() {
     const art = document.createElement('img');
     art.className = 'vocabulary-set-art' + (pictorialTopic ? ' vocabulary-set-scene' : '');
     art.src = './vocabulary-art/topic-' + id + (pictorialTopic ? '.webp' : '.svg');
+    if (id === 'food') art.src += '?v=2';
     art.alt = '';
     visual.append(art);
     if (id === 'travel' || id === 'introduction') {
