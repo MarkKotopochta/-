@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="./profile-redesign.css?v=1">
 <link rel="stylesheet" href="./sets-redesign.css?v=2">
 <link rel="stylesheet" href="./cards-redesign.css?v=1">
+<link rel="stylesheet" href="./dialogue-redesign.css?v=1">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
@@ -286,22 +287,25 @@
         </aside>
       </div>
     </section>
-    <section id="dialogue" class="study" hidden>
-      <div id="dialogueSettings" class="panel">
+    <section id="dialogue" class="study" data-state="settings" hidden>
+      <div id="dialogueSettingsHeader" class="dialogue-settings-header">
         <h1 id="dialogueHeading" tabindex="-1">Создай свой диалог или рассказ</h1>
+        <a href="#learn">‹ К выбору режима</a>
+      </div>
+      <div id="dialogueSettings" class="panel">
         <form id="settings">
-          <fieldset class="dialogue-source dialogue-choices">
+          <fieldset class="dialogue-source dialogue-choices dialogue-topic-field">
             <legend>Тема</legend>
             <div id="dialogueTopics"></div>
           </fieldset>
-          <fieldset class="dialogue-source dialogue-choices">
+          <fieldset class="dialogue-source dialogue-choices dialogue-format-field">
             <legend>Формат</legend>
             <div>
-              <label><input type="radio" name="textFormat" value="dialogue" checked> Диалог <img src="./dialogue-art/chat-icon.svg" alt=""></label>
+              <label><input type="radio" name="textFormat" value="dialogue" checked> Диалог</label>
               <label><input type="radio" name="textFormat" value="story"> Рассказ</label>
             </div>
           </fieldset>
-          <fieldset class="dialogue-source">
+          <fieldset class="dialogue-source dialogue-source-field">
             <legend>Слова для диалога</legend>
             <label><input type="radio" name="dialogueSource" value="all" checked> Все выученные слова</label>
             <label><input type="radio" name="dialogueSource" value="sets"> Выбранные наборы</label>
@@ -312,36 +316,51 @@
             <p>Можно выбрать несколько наборов. Учитываются слова с отметкой «Знаю».</p>
           </fieldset>
           <p id="progress"></p>
-          <strong class="dialogue-difficulty">Уровень сложности</strong>
-          <label id="maximizeFamiliarControl"><input id="maximizeFamiliar" type="checkbox" checked> Максимум знакомых слов</label>
-          <div id="targetControl" hidden>
-            <label for="target">Знакомые слова: <output id="goal" for="target">80%</output></label>
-            <input id="target" type="range" min="0" max="100" value="80">
+          <div class="dialogue-difficulty-block">
+            <strong class="dialogue-difficulty">Уровень сложности</strong>
+            <div class="dialogue-difficulty-options">
+              <label id="maximizeFamiliarControl"><input id="maximizeFamiliar" type="checkbox" checked> Максимум знакомых слов</label>
+              <div id="targetControl" hidden>
+                <label for="target">Знакомые слова: <output id="goal" for="target">80%</output></label>
+                <input id="target" type="range" min="0" max="100" value="80">
+              </div>
+            </div>
           </div>
           <label id="dialogueLengthControl" for="dialogueLength">Длина диалога <select id="dialogueLength"></select></label>
-          <button id="generate" class="primary">Сгенерировать текст</button>
+          <button id="generate" class="primary">Сгенерировать текст <img src="./home-redesign/ui-arrow-white.svg" alt=""></button>
         </form>
       </div>
       <div id="dialoguePreview" class="dialogue-letter">
         <h2>Пример: на почте</h2>
-        <p><strong>Марк</strong><br><span lang="zh-CN">你好！这是你的信。</span><br>Nǐ hǎo! Zhè shì nǐ de xìn.<br>Привет! Это твоё письмо.</p>
-        <p><strong>Бао</strong><br><span lang="zh-CN">谢谢！我想寄这个包裹。</span><br>Xièxie! Wǒ xiǎng jì zhège bāoguǒ.<br>Спасибо! Я хочу отправить эту посылку.</p>
-        <p><strong>Марк</strong><br><span lang="zh-CN">没问题，请写一下地址。</span><br>Méi wèntí, qǐng xiě yíxià dìzhǐ.<br>Без проблем. Напиши адрес, пожалуйста.</p>
+        <div class="dialogue-preview-rows">
+          <div class="dialogue-preview-row" data-speaker="mark"><div class="dialogue-speaker"><img src="./home-redesign/brand-mark-bust.webp" alt=""><strong>Марк</strong></div><div class="dialogue-preview-bubble"><span lang="zh-CN">你好！这是你的信。</span><span>Nǐ hǎo! Zhè shì nǐ de xìn.</span><span>Привет! Это твоё письмо.</span></div></div>
+          <div class="dialogue-preview-row" data-speaker="bao"><div class="dialogue-speaker"><img src="./dialogue-redesign-art/bao-bust.webp" alt=""><strong>Бао</strong></div><div class="dialogue-preview-bubble"><span lang="zh-CN">谢谢！我想寄这个包裹。</span><span>Xièxie! Wǒ xiǎng jì zhège bāoguǒ.</span><span>Спасибо! Я хочу отправить эту посылку.</span></div></div>
+          <div class="dialogue-preview-row" data-speaker="mark"><div class="dialogue-speaker"><img src="./home-redesign/brand-mark-bust.webp" alt=""><strong>Марк</strong></div><div class="dialogue-preview-bubble"><span lang="zh-CN">没问题，请写一下地址。</span><span>Méi wèntí, qǐng xiě yíxià dìzhǐ.</span><span>Без проблем. Напиши адрес, пожалуйста.</span></div></div>
+        </div>
       </div>
       <div id="result" class="panel" hidden>
-        <h2 id="dialogueTitle" tabindex="-1">Диалог</h2>
-        <p id="coverage" role="status"></p>
-        <div id="reader"></div>
-        <fieldset class="dialogue-audio">
-          <legend>Аудио</legend>
-          <button id="play" type="button" hidden>Слушать</button>
-          <button id="stop" type="button" hidden>Остановить</button>
-          <label class="dialogue-speed">Скорость <select id="dialogueRate"><option value="1">1×</option><option value="0.8" selected>0,8×</option></select><img id="dialogueSpeedIcon" src="./dialogue-art/turtle-icon.svg" alt=""></label>
-          <span class="dialogue-waveform" aria-hidden="true"></span>
-          <p id="audioStatus" role="status"></p>
-        </fieldset>
-        <button id="translate" aria-expanded="false">Показать перевод</button>
-        <div class="controls"><button id="newDialogue">К настройкам</button><button id="finishText" class="primary">Завершить текст</button></div>
+        <div class="dialogue-result-header">
+          <div><h2 id="dialogueTitle" tabindex="-1">Диалог</h2><a href="#learn" class="dialogue-result-back">‹ К выбору режима</a></div>
+          <div id="coverage" role="status"></div>
+        </div>
+        <div class="dialogue-reading-layout">
+          <div class="dialogue-reading-paper">
+            <div id="storyNarrator" class="dialogue-story-narrator" hidden><img src="./home-redesign/brand-mark-bust.webp" alt=""><strong>Рассказчик</strong></div>
+            <div id="reader"></div>
+          </div>
+          <aside class="dialogue-player" aria-label="Аудио">
+            <fieldset class="dialogue-audio">
+              <legend>Слушать</legend>
+              <div class="dialogue-speed"><span>Скорость</span><select id="dialogueRate" aria-label="Скорость" hidden><option value="1">1×</option><option value="0.8" selected>0,8×</option></select><img id="dialogueSpeedIcon" src="./dialogue-art/turtle-icon.svg" alt="" hidden><div class="dialogue-speed-buttons" role="group" aria-label="Скорость воспроизведения"><button type="button" data-dialogue-rate="0.8" aria-pressed="true"><img src="./dialogue-art/turtle-icon.svg" alt="">0,8×</button><button type="button" data-dialogue-rate="1" aria-pressed="false">1×<img src="./dialogue-art/rabbit-icon.svg" alt=""></button></div></div>
+              <span class="dialogue-waveform" aria-hidden="true"></span>
+              <button id="play" type="button" data-play-state="idle" hidden>Слушать</button>
+              <button id="stop" type="button" hidden>Остановить</button>
+              <p id="audioStatus" role="status"></p>
+            </fieldset>
+            <button id="translate" aria-expanded="false">Показать перевод</button>
+          </aside>
+        </div>
+        <div class="controls dialogue-result-actions"><button id="newDialogue">‹ К настройкам</button><button id="finishText" class="primary">Завершить текст <img src="./home-redesign/ui-arrow-white.svg" alt=""></button></div>
       </div>
     </section>
     <section id="vocabulary" hidden>
@@ -570,6 +589,6 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=51"></script>
+<script type="module" src="./app.mjs?v=52"></script>
 </body>
 </html>

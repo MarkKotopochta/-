@@ -573,6 +573,7 @@ function stopAudio() {
   byId('stop').hidden = true;
   byId('audioStatus').textContent = '';
   byId('play').textContent = 'Слушать';
+  byId('play').dataset.playState = 'idle';
 }
 
 function clearDialogue() {
@@ -583,6 +584,9 @@ function clearDialogue() {
   byId('result').hidden = true;
   byId('dialoguePreview').hidden = false;
   byId('dialogueSettings').hidden = false;
+  byId('dialogueSettingsHeader').hidden = false;
+  byId('dialogue').dataset.state = 'settings';
+  byId('storyNarrator').hidden = true;
   byId('coverage').textContent = '';
   byId('play').hidden = true;
   byId('translate').hidden = true;
@@ -604,7 +608,7 @@ function showPage(page, focus = true) {
   workspaceHeading.hidden = ['shop', 'dialogue', 'profile'].includes(page);
   workspaceHeading.textContent = pages[page];
   let heading = page === 'shop' ? byId('shopHeading')
-    : page === 'dialogue' ? byId('dialogueHeading') : workspaceHeading;
+    : page === 'dialogue' ? (byId('result').hidden ? byId('dialogueHeading') : byId('dialogueTitle')) : workspaceHeading;
   if (page === 'sets') renderLearning();
   if (page === 'cards') {
     updateCardSetOptions();
@@ -640,9 +644,8 @@ function showPage(page, focus = true) {
     heading = byId('profileHeading');
     renderProfile();
   }
-  document.documentElement.toggleAttribute('data-legacy-scenery',
-    page === 'dialogue' || (page === 'vocabulary' && Boolean(vocabularyScope)));
-  if (focus) heading.focus({ preventScroll: page === 'shop' || page === 'sets' || page === 'cards' });
+  document.documentElement.toggleAttribute('data-legacy-scenery', page === 'vocabulary' && Boolean(vocabularyScope));
+  if (focus) heading.focus({ preventScroll: ['shop', 'sets', 'cards', 'dialogue'].includes(page) });
 }
 const catalogItems = Object.values(sets).flatMap(set => set.items);
 function renderLearning() {
@@ -1064,9 +1067,14 @@ for (const { label, turns } of dialogueLengths) {
 dialogueLength.value = '4';
 const dialogueSettings = byId('settings');
 const dialogueThemes = [
-  ['', 'Любая'], ['post', 'На почте', '../home-art/letter.svg'], ['food', 'В кафе', 'tea-icon.svg'],
-  ['travel', 'Путешествие', 'plane-icon.svg'], ['introduction', 'Знакомство', 'hello-icon.svg'],
-  ...['shopping', 'numbers', 'time'].map(id => [id, sets[id].title]),
+  ['', 'Любая', ['./dialogue-redesign-art/topic-any.svg']],
+  ['post', 'На почте', ['./home-art/letter.svg']],
+  ['food', 'В кафе', ['./dialogue-redesign-art/topic-cafe.svg']],
+  ['travel', 'Путешествие', ['./dialogue-redesign-art/topic-travel.svg']],
+  ['introduction', 'Знакомство', ['./home-redesign/kitten-otlichnik.webp', './home-redesign/kitten-pushinka.webp']],
+  ['shopping', sets.shopping.title, ['./vocabulary-art/topic-shopping.svg']],
+  ['numbers', sets.numbers.title, ['./dialogue-redesign-art/topic-numbers.svg']],
+  ['time', sets.time.title, ['./vocabulary-art/topic-time.svg']],
 ];
 byId('dialogueTopics').replaceChildren(...dialogueThemes.map(([id, title, icon]) => {
   const label = document.createElement('label');
@@ -1075,13 +1083,17 @@ byId('dialogueTopics').replaceChildren(...dialogueThemes.map(([id, title, icon])
   input.name = 'textTopic';
   input.value = id;
   input.checked = !id;
-  label.append(input, title);
-  if (icon) {
+  const art = document.createElement('span');
+  art.className = 'dialogue-topic-art';
+  for (const src of icon) {
     const image = document.createElement('img');
-    image.src = './dialogue-art/' + icon;
+    image.src = src;
     image.alt = '';
-    label.append(image);
+    art.append(image);
   }
+  const text = document.createElement('span');
+  text.textContent = title;
+  label.append(input, art, text);
   return label;
 }));
 const dialogueSets = byId('dialogueSets');
@@ -1161,8 +1173,15 @@ function speakDialogueText(text, parts, voice, onError, onEnd) {
 function updateDialogueSpeedIcon() {
   byId('dialogueSpeedIcon').src = byId('dialogueRate').value === '1'
     ? './dialogue-art/rabbit-icon.svg' : './dialogue-art/turtle-icon.svg';
+  for (const button of document.querySelectorAll('[data-dialogue-rate]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.dialogueRate === byId('dialogueRate').value));
+  }
 }
 byId('dialogueRate').onchange = updateDialogueSpeedIcon;
+for (const button of document.querySelectorAll('[data-dialogue-rate]')) button.onclick = () => {
+  byId('dialogueRate').value = button.dataset.dialogueRate;
+  updateDialogueSpeedIcon();
+};
 updateDialogueSpeedIcon();
 
 function setSentenceTranslation(part, visible) {
@@ -1305,7 +1324,7 @@ function renderSentence({ segment: text, index }, translated, id, bankWord) {
     updateTranslationButton();
   };
   listen.onclick = () => playSentence(part);
-  actions.append(translate, listen);
+  actions.append(listen, translate);
   element.append(chinese, actions, translation, status);
   if (panel.id) element.append(panel);
   return part;
@@ -1335,33 +1354,52 @@ dialogueSettings.onsubmit = event => {
   if (!isStory) previousDialogue = scene.signature;
   recordStudyActivity();
   byId('dialoguePreview').hidden = true;
+  byId('dialogueSettings').hidden = true;
+  byId('dialogueSettingsHeader').hidden = true;
   byId('result').hidden = false;
+  byId('dialogue').dataset.state = 'reader';
+  byId('result').dataset.format = isStory ? 'story' : 'dialogue';
+  byId('storyNarrator').hidden = !isStory;
   byId('dialogueTitle').textContent = (isStory ? 'Рассказ: ' : 'Диалог: ') + scene.title;
-  const actual = Math.round(100 * scene.familiar / scene.total);
-  const distinct = isStory ? '' : 'Разных знакомых слов и фраз: ' + scene.distinct + '. ';
-  const goal = maximize ? '' : ' Цель — ' + target + '%.';
-  byId('coverage').textContent = distinct + 'Доля знакомой лексики — ' + actual + '% (' +
-    scene.familiar + ' из ' + scene.total + ').' + goal;
+  const actual = scene.total ? Math.round(100 * scene.familiar / scene.total) : 0;
+  const primary = document.createElement('div');
+  primary.className = 'dialogue-coverage-main';
+  const coverageText = document.createElement('span');
+  coverageText.textContent = 'Знакомая лексика: ' + actual + '% (' + scene.familiar + ' из ' + scene.total + ')';
+  const meter = document.createElement('progress');
+  meter.max = 100; meter.value = actual; meter.setAttribute('aria-label', 'Доля знакомой лексики');
+  primary.append(coverageText, meter);
+  byId('coverage').replaceChildren(primary);
+  if (!isStory || !maximize) {
+    const extras = document.createElement('div'); extras.className = 'dialogue-coverage-extra';
+    if (!isStory) { const item = document.createElement('span'); item.textContent = 'Разных знакомых слов и фраз: ' + scene.distinct; extras.append(item); }
+    if (!maximize) { const item = document.createElement('span'); item.textContent = 'Цель: ' + target + '%'; extras.append(item); }
+    byId('coverage').append(extras);
+  }
   byId('play').hidden = false;
   const speakers = [...new Set(scene.lines.map(line => line.speaker))];
   dialogueSpeechRows = [];
   byId('reader').replaceChildren(...scene.lines.map((line, rowIndex) => {
     const details = document.createElement('details');
     const summary = document.createElement('summary');
-    const speaker = document.createElement('strong');
-    speaker.textContent = line.speaker;
-    summary.append(speaker);
+    summary.textContent = 'Пояснение';
     const explanation = document.createElement('p');
     explanation.textContent = line.grammar;
     if (line.grammar) details.append(summary, explanation);
     const row = document.createElement('article');
+    const isBao = line.speaker === 'Бао' || (line.speaker !== 'Марк' && speakers.indexOf(line.speaker) === 1);
+    row.dataset.speaker = isBao ? 'bao' : 'mark';
     const portrait = document.createElement('img');
     portrait.className = 'dialogue-portrait';
     portrait.alt = '';
-    portrait.src = (line.speaker === 'Бао' || (line.speaker !== 'Марк' && speakers.indexOf(line.speaker) === 1))
-      ? './dialogue-art/chip-bao.svg' : './dialogue-art/chip-mark.svg';
+    portrait.src = isBao ? './dialogue-redesign-art/bao-bust.webp' : './home-redesign/brand-mark-bust.webp';
+    const speakerBlock = document.createElement('div');
+    speakerBlock.className = 'dialogue-speaker';
+    const speakerName = document.createElement('strong'); speakerName.textContent = line.speaker;
+    speakerBlock.append(portrait, speakerName);
+    const number = document.createElement('span'); number.className = 'dialogue-story-number'; number.textContent = rowIndex + 1;
     const content = document.createElement('div');
-    if (line.grammar) content.append(details);
+    content.className = 'dialogue-line-content';
     const chinese = sentences(line.text, segmentsZh);
     const russian = sentences(line.ru, segmentsRu);
     const parts = chinese.map((sentence, index) => renderSentence(sentence,
@@ -1369,16 +1407,19 @@ dialogueSettings.onsubmit = event => {
         : 'Перевод этого предложения пока недоступен.', 'sentence-translation-' + rowIndex + '-' + index, line.bankWord));
     dialogueSpeechRows.push(parts);
     content.append(...parts.map(part => part.element));
-    row.append(portrait, content);
+    if (line.grammar) content.append(details);
+    row.append(isStory ? number : speakerBlock, content);
     return row;
   }));
   byId('translate').hidden = false;
   showTranslation(false);
-  byId('dialogueTitle').focus();
+  byId('dialogueTitle').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 };
 byId('newDialogue').onclick = () => {
   clearDialogue();
-  byId('generate').focus();
+  byId('dialogueHeading').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 };
 byId('finishText').onclick = () => {
   if (!scene) return;
@@ -1395,9 +1436,11 @@ byId('play').onclick = () => {
     if (synth.paused) {
       synth.resume();
       byId('play').textContent = 'Пауза';
+      byId('play').dataset.playState = 'playing';
     } else {
       synth.pause();
       byId('play').textContent = 'Продолжить';
+      byId('play').dataset.playState = 'paused';
     }
     return;
   }
@@ -1412,6 +1455,7 @@ byId('play').onclick = () => {
   dialoguePlaying = true;
   byId('stop').hidden = false;
   byId('play').textContent = 'Пауза';
+  byId('play').dataset.playState = 'playing';
   function speak(index) {
     if (token !== playback) return;
     clearSpeechHighlight();
@@ -1420,6 +1464,7 @@ byId('play').onclick = () => {
       byId('audioStatus').textContent = '';
       dialoguePlaying = false;
       byId('play').textContent = 'Слушать';
+      byId('play').dataset.playState = 'idle';
       return;
     }
     byId('audioStatus').textContent = 'Реплика ' + (index + 1) + ' из ' + lines.length;
