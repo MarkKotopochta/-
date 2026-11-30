@@ -29,6 +29,8 @@ const entries = {
     ['动物园', 'dòngwùyuán', 'в зоопарк', 'зоопарк'], ['停车场', 'tíngchēchǎng', 'на парковку', 'парковка'],
   ],
   introduction: [
+    ['听音乐', 'tīng yīnyuè', 'слушать музыку'], ['看电影', 'kàn diànyǐng', 'смотреть фильмы'],
+    ['做饭', 'zuò fàn', 'готовить'], ['跑步', 'pǎobù', 'бег'],
     ['摄影', 'shèyǐng', 'фотография'], ['书法', 'shūfǎ', 'каллиграфия'],
     ['园艺', 'yuányì', 'садоводство'], ['烘焙', 'hōngbèi', 'выпечка'],
     ['钓鱼', 'diàoyú', 'рыбалка'], ['滑雪', 'huáxuě', 'катание на лыжах'],
@@ -60,6 +62,7 @@ const entries = {
     ['中午十二点', 'zhōngwǔ shí’èr diǎn', 'в полдень'], ['打烊前', 'dǎyàng qián', 'до закрытия'],
   ],
   post: [
+    ['文件', 'wénjiàn', 'документы'], ['书', 'shū', 'книгу', 'книга'],
     ['礼品卡', 'lǐpǐnkǎ', 'подарочную карту', 'подарочная карта'],
     ['请柬', 'qǐngjiǎn', 'приглашение'], ['贺卡', 'hèkǎ', 'поздравительную открытку', 'поздравительная открытка'],
     ['杂志', 'zázhì', 'журнал'], ['报纸', 'bàozhǐ', 'газету', 'газета'],
@@ -73,6 +76,10 @@ const entries = {
 };
 
 const countable = [
+  ['票', 'piào', 'билета', 'билет', '张'],
+  ['手机', 'shǒujī', 'телефона', 'мобильный телефон', '部'],
+  ['毛巾', 'máojīn', 'полотенца', 'полотенце', '条'],
+  ['雨伞', 'yǔsǎn', 'зонта', 'зонт', '把'],
   ['邮袋', 'yóudài', 'почтовых мешка', 'почтовый мешок', '个'],
   ['木箱', 'mùxiāng', 'деревянных ящика', 'деревянный ящик', '个'],
   ['纸箱', 'zhǐxiāng', 'картонные коробки', 'картонная коробка', '个'],
@@ -91,12 +98,17 @@ const countable = [
   ['明信片', 'míngxìnpiàn', 'открытки', 'открытка', '张'],
 ];
 
-export const dialogueBank = Object.fromEntries(Object.entries({ ...entries, numbers: countable }).map(([topic, list]) => [
+const allBankWords = Object.fromEntries(Object.entries({ ...entries, numbers: countable }).map(([topic, list]) => [
   topic, list.map(([zh, pinyin, inLine, ru = inLine, classifier]) => ({
     id: 'bank:' + zh, zh, pinyin, ru, inLine, classifier,
   })),
 ]));
-export const bankWords = new Map(Object.values(dialogueBank).flat().map(word => [word.id, word]));
+// Previously saved words stay readable in the collection.
+const retiredWords = new Set(['邮袋', '弹珠', '杯垫', '蜡笔', '观鸟', '剪纸', '配音', '园艺', '护身符', '手稿']);
+export const dialogueBank = Object.fromEntries(Object.entries(allBankWords).map(([topic, list]) => [
+  topic, list.filter(word => !retiredWords.has(word.zh)),
+]));
+export const bankWords = new Map(Object.values(allBankWords).flat().map(word => [word.id, word]));
 export const freeWordLimit = 100;
 
 export function rememberBankWord(collection, id) {

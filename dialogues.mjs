@@ -1,6 +1,6 @@
 import { words } from './food.mjs?v=5';
-import { sets } from './catalog.mjs?v=8';
-import { dialogueScenes } from './dialogue-scenes.mjs?v=2';
+import { sets } from './catalog.mjs?v=9';
+import { dialogueScenes } from './dialogue-scenes.mjs?v=3';
 
 export const dialogueLengths = [
   { label: 'Короткий', turns: 4, exchanges: [0, 1] },

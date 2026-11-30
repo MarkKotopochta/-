@@ -1,4 +1,4 @@
-import { dialogueBank } from './dialogue-bank.mjs?v=1';
+import { dialogueBank } from './dialogue-bank.mjs?v=2';
 import { extraFrames } from './dialogue-extra-frames.mjs?v=1';
 
 // Each stage combines independently chosen values inside a Chinese and Russian frame.

@@ -1,5 +1,5 @@
 import { food, words } from './food.mjs?v=5';
-import { vocabulary } from './vocabulary.mjs';
+import { vocabulary } from './vocabulary.mjs?v=2';
 
 export const sets = {
   food: { title: 'Еда', chinese: '食物', items: food },

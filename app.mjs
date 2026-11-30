@@ -1,7 +1,7 @@
 import { words } from './food.mjs?v=5';
-import { sets } from './catalog.mjs?v=8';
-import { assembleDialogue, assembleStory, dialogueLengths, dialogueVocabulary } from './dialogues.mjs?v=7';
-import { bankWords, freeWordLimit, rememberBankWord } from './dialogue-bank.mjs?v=1';
+import { sets } from './catalog.mjs?v=9';
+import { assembleDialogue, assembleStory, dialogueLengths, dialogueVocabulary } from './dialogues.mjs?v=8';
+import { bankWords, freeWordLimit, rememberBankWord } from './dialogue-bank.mjs?v=2';
 import { addSessionRepeat, chooseDailyCards, planCardReview } from './daily-cards.mjs?v=2';
 import { currentStreak, dateKey, profileProgress, streakStage, studyDate, studyMonth, weekdayLabels } from './profile.mjs?v=2';
 
@@ -88,7 +88,7 @@ const studyDays = new Set(Array.isArray(savedDays) ? savedDays.filter(day => typ
 const marks = new Map();
 function storedMasteredWords() {
   const saved = load(masteredWordsKey, []);
-  return Array.isArray(saved) ? saved.filter(id => Object.hasOwn(words, id)) : [];
+  return Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : [];
 }
 const masteredWords = new Set(storedMasteredWords());
 function setTheme(dark) {
@@ -105,7 +105,7 @@ const savedMarks = load(storageKey, {});
 for (const id of Object.keys(words)) {
   if (['known', 'learning', 'review'].includes(savedMarks[id])) marks.set(id, savedMarks[id]);
 }
-rememberMasteredWords(knownWords());
+rememberMasteredWords(Object.keys(savedMarks).filter(id => savedMarks[id] === 'known'));
 
 function knownWords() {
   return new Set([...marks].filter(([, status]) => status === 'known').map(([id]) => id));
@@ -120,7 +120,7 @@ function rememberMasteredWords(ids) {
 
 function storeWordMarks(id, status) {
   if (status === 'known') rememberMasteredWords([id]);
-  save(storageKey, Object.fromEntries(marks));
+  save(storageKey, { ...load(storageKey, {}), [id]: status });
 }
 
 function recordStudyActivity() {
@@ -1041,7 +1041,8 @@ byId('profileNextMonth').onclick = () => {
 const profileNumber = new Intl.NumberFormat('ru');
 function renderProfile() {
   const today = studyDate();
-  const practicedSets = Object.values(sets).filter(set => set.items.some(id => masteredWords.has(id))).length;
+  const practicedSets = Object.entries(sets).filter(([id, set]) =>
+    set.items.some(word => masteredWords.has(word)) || [...masteredWords].some(word => word.startsWith(id + ':'))).length;
   const { xp, level, title, streak, achievements } = profileProgress({
     mastered: masteredWords.size, lessons, texts, studyDays, practicedSets,
   }, today);
