@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="./cards-redesign.css?v=1">
 <link rel="stylesheet" href="./dialogue-redesign.css?v=1">
 <link rel="stylesheet" href="./vocabulary-detail.css?v=1">
+<link rel="stylesheet" href="./welcome-gift-redesign.css?v=1">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
@@ -170,12 +171,24 @@
 </div>
 <section id="welcome" class="welcome" hidden>
   <div class="welcome-content">
-    <h1>С чего начнём?</h1>
-    <p>Выберите 3 бесплатных набора</p>
+    <div class="welcome-intro">
+      <h1>С чего начнём?</h1>
+      <p>Выбери 3 бесплатных набора — и начинай учить китайский!</p>
+    </div>
     <form id="onboarding">
+      <div class="welcome-coach">
+        <p>Привет! Выбирай темы, которые тебе интересны.</p>
+        <img src="./home-redesign/mark.webp" width="424" height="480" alt="" loading="lazy">
+      </div>
       <fieldset id="topics"><legend>Стартовые наборы</legend></fieldset>
-      <p id="selectionCount" role="status"></p>
-      <button class="primary" id="start" disabled>Продолжить</button>
+      <div class="welcome-summary">
+        <h2>Твои стартовые наборы</h2>
+        <p id="selectionCount" role="status"><span>Выбрано</span><strong id="selectionTotal">0/3</strong></p>
+        <div id="selectionProgress" class="welcome-progress" aria-hidden="true"><span></span><span></span><span></span></div>
+        <ul id="selectionSlots" class="welcome-slots" aria-label="Выбранные наборы"></ul>
+        <button class="primary" id="start" disabled>Продолжить <img src="./home-redesign/ui-arrow-white.svg" alt="" width="24" height="17"></button>
+        <p id="selectionTip" class="welcome-tip"></p>
+      </div>
     </form>
   </div>
 </section>
@@ -606,15 +619,17 @@
 </dialog>
 <dialog id="shopGift" class="shop-gift" aria-labelledby="shopGiftTitle" aria-describedby="shopGiftAccess">
   <div class="shop-gift-heading">
-    <img src="./mark.svg?v=2" alt="Марк">
-    <h2 id="shopGiftTitle" tabindex="-1" autofocus>Молодец! Ты нашёл пасхалку!</h2>
+    <img class="shop-gift-mark" src="./shop-gift-art/mark-gift.webp" width="634" height="720" alt="" loading="lazy" decoding="async">
+    <div><h2 id="shopGiftTitle" tabindex="-1" autofocus>Молодец!<br>Ты нашёл пасхалку!</h2>
+      <p id="shopGiftAccess"></p>
+    </div>
+    <button id="closeShopGiftTop" class="shop-gift-close" type="button" aria-label="Закрыть окно"></button>
   </div>
-  <p id="shopGiftAccess"></p>
-  <p>Что уже в планах</p>
-  <ul>
-    <li>полноценные ИИ-диалоги на твою тему</li>
-    <li>словарь по уровням HSK</li>
-    <li>пояснения грамматики в диалогах</li>
+  <h3 class="shop-gift-plans-title">Что уже в планах</h3>
+  <ul class="shop-gift-plans">
+    <li><img src="./home-redesign/feature-dialogues-bao.webp" alt="" loading="lazy"><strong>ИИ-диалоги</strong><span>Полноценные ИИ-диалоги на твою тему</span></li>
+    <li><img src="./home-redesign/nav-learn.svg" alt="" loading="lazy"><strong>Словарь HSK</strong><span>Слова по уровням HSK</span></li>
+    <li><img src="./home-redesign/step-book.svg" alt="" loading="lazy"><strong>Грамматика</strong><span>Пояснения грамматики в диалогах</span></li>
   </ul>
   <div class="shop-gift-telegram">
     <div>
@@ -629,9 +644,9 @@
   </div>
   <div class="controls shop-gift-actions">
     <button id="closeShopGift" type="button">Закрыть</button>
-    <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
+    <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram <img src="./home-redesign/ui-arrow-white.svg" width="24" height="17" alt=""></a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=53"></script>
+<script type="module" src="./app.mjs?v=54"></script>
 </body>
 </html>

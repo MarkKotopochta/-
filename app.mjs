@@ -1650,12 +1650,43 @@ function openShopGift(setTitle) {
   shopGift.showModal();
 }
 byId('closeShopGift').onclick = () => shopGift.close();
+byId('closeShopGiftTop').onclick = () => shopGift.close();
 function updateSelection() {
-  byId('selectionCount').textContent = 'Выбрано ' + chosen.size + ' из 3';
+  byId('selectionTotal').textContent = chosen.size + '/3';
   for (const option of byId('topics').querySelectorAll('input')) {
     option.checked = chosen.has(option.value);
     option.disabled = chosen.size === 3 && !option.checked;
   }
+  for (const [index, item] of [...byId('selectionProgress').children].entries()) {
+    item.toggleAttribute('data-filled', index < chosen.size);
+  }
+  const selected = [...chosen];
+  byId('selectionSlots').replaceChildren(...Array.from({ length: 3 }, (_, index) => {
+    const item = document.createElement('li');
+    const id = selected[index];
+    if (id) {
+      item.dataset.selected = '';
+      const art = renderSetArt(id, true);
+      const title = document.createElement('span');
+      title.textContent = sets[id].title;
+      const check = document.createElement('span');
+      check.className = 'welcome-slot-check';
+      check.setAttribute('aria-hidden', 'true');
+      item.append(art, title, check);
+    } else {
+      const icon = document.createElement('img');
+      icon.src = './home-redesign/step-envelope.svg';
+      icon.alt = '';
+      const title = document.createElement('span');
+      title.textContent = 'Выбери тему';
+      item.append(icon, title);
+    }
+    return item;
+  }));
+  const left = 3 - chosen.size;
+  byId('selectionTip').textContent = left
+    ? 'Осталось выбрать ' + counted(left, ['набор', 'набора', 'наборов']) + '.'
+    : 'Чтобы заменить тему, сними галочку.';
   byId('start').disabled = chosen.size !== 3;
 }
 if (chosen.size !== 3) {
@@ -1669,12 +1700,22 @@ if (chosen.size !== 3) {
       else chosen.delete(id);
       updateSelection();
     };
-    const art = document.createElement('img');
-    art.src = './welcome-art/set-' + id + '.svg';
-    art.alt = '';
-    const name = document.createElement('span');
+    const art = renderSetArt(id, true);
+    const name = document.createElement('strong');
     name.textContent = set.title;
-    label.append(option, art, name);
+    const caption = document.createElement('span');
+    caption.className = 'welcome-topic-caption';
+    const chinese = document.createElement('span');
+    chinese.lang = 'zh-CN';
+    chinese.textContent = set.chinese;
+    caption.append(chinese, ' · ' + counted(set.items.length, ['слово', 'слова', 'слов']));
+    const copy = document.createElement('span');
+    copy.className = 'welcome-topic-copy';
+    copy.append(name, caption);
+    const check = document.createElement('span');
+    check.className = 'welcome-topic-check';
+    check.setAttribute('aria-hidden', 'true');
+    label.append(option, art, check, copy);
     byId('topics').append(label);
   }
   updateSelection();
