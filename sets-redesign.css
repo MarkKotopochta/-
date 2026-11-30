@@ -112,6 +112,27 @@ body[data-page='sets'] #exitStudy {
 #sets .learn-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(9px, .85vw, 17px); margin: 0; padding: 0; list-style: none; }
 #sets .learn-sets > li { container-type: inline-size; display: flex; flex-direction: column; border-radius: var(--sets-radius); padding: 2px; }
 #sets .vocabulary-set-visual { flex: none; aspect-ratio: 1.72; border-radius: calc(var(--sets-radius) - 3px) calc(var(--sets-radius) - 3px) 3px 3px; }
+#sets [data-set='introduction'] .vocabulary-set-decoration > span {
+  top: 1%;
+  left: 28%;
+  width: 18%;
+  padding-bottom: 1%;
+  font-size: clamp(.56rem, 4.8cqi, 1.12rem);
+}
+#sets [data-set='introduction'] .vocabulary-set-decoration > span + span {
+  left: 47%;
+  width: 24%;
+  background: none;
+  isolation: isolate;
+}
+#sets [data-set='introduction'] .vocabulary-set-decoration > span + span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('./learning-art/speech-blue.svg') center / contain no-repeat;
+  transform: scaleX(-1);
+}
 #sets .vocabulary-set-art:not(.vocabulary-set-scene) { object-fit: fill; }
 #sets li[data-available='false'] .vocabulary-set-visual { aspect-ratio: 3.1; overflow: visible; }
 #sets li[data-available='false'] .vocabulary-set-art { border-radius: inherit; filter: saturate(.78); opacity: .82; }
