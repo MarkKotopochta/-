@@ -17,12 +17,13 @@
   [data-theme='dark'] body { background: #171c2f; }
   :root:not([data-legacy-scenery]) .scenery { display: none; }
 </style>
-<link rel="stylesheet" href="./app.css?v=54">
+<link rel="stylesheet" href="./app.css?v=55">
 <link rel="stylesheet" href="./home-redesign.css?v=7">
 <link rel="stylesheet" href="./learning.css?v=1">
 <link rel="stylesheet" href="./vocabulary-overview.css?v=1">
 <link rel="stylesheet" href="./shop-redesign.css?v=2">
 <link rel="stylesheet" href="./profile-redesign.css?v=1">
+<link rel="stylesheet" href="./sets-redesign.css?v=1">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
@@ -216,24 +217,31 @@
       </div>
     </section>
     <section id="sets" hidden>
-      <section class="panel daily-entry" aria-labelledby="dailyEntryTitle">
-        <div><h2 id="dailyEntryTitle">Ежедневная тренировка</h2><p>До 10 новых слов и карточек на повторение.</p></div>
-        <a id="openDaily" class="landing-button" href="#cards">К тренировке</a>
+      <section class="daily-entry" aria-labelledby="dailyEntryTitle">
+        <h2 id="dailyEntryTitle">Ежедневная тренировка</h2>
+        <p>До 10 новых слов и карточек на повторение.</p>
+        <img class="daily-entry-art" src="./sets-redesign-art/daily-training-mark.webp" width="1672" height="941" alt="">
+        <a id="openDaily" href="#cards">К тренировке</a>
       </section>
-      <p class="learn-intro">Практика по темам</p>
-      <ul id="starterSets" class="learn-sets" aria-label="Стартовые наборы"></ul>
+      <section class="sets-practice" aria-labelledby="setsPracticeTitle">
+        <h2 class="sets-rays" id="setsPracticeTitle">Практика по темам</h2>
+        <ul id="starterSets" class="learn-sets" aria-label="Стартовые наборы"></ul>
+        <section aria-labelledby="otherSetsTitle">
+          <div class="sets-other-heading">
+            <h2 class="sets-rays" id="otherSetsTitle">Другие наборы</h2>
+            <a class="sets-secondary" href="#vocabulary/all"><img src="./home-redesign/nav-learn.svg" alt="">Все слова</a>
+          </div>
+          <ul id="otherSets" class="learn-sets"></ul>
+        </section>
+      </section>
       <section class="learn-progress" aria-labelledby="learnProgressTitle">
-        <div class="learn-section-heading">
-          <h2 id="learnProgressTitle">Прогресс изучения</h2>
-          <button type="button" data-page="profile">Мой профиль</button>
-        </div>
+        <h2 id="learnProgressTitle">Прогресс изучения</h2>
         <dl id="learnTotals" class="learn-totals"></dl>
+        <div class="sets-totals-footer">
+          <p>Всего слов: <strong id="learnCatalogTotal"></strong></p>
+          <a class="sets-secondary" href="#profile"><img src="./home-redesign/nav-profile.svg" alt="">Мой профиль</a>
+        </div>
       </section>
-      <div class="learn-section-heading">
-        <h2 id="otherSetsTitle">Недоступные наборы</h2>
-        <a class="landing-button" href="#vocabulary/all">Все слова</a>
-      </div>
-      <ul id="otherSets" class="learn-sets"></ul>
     </section>
     <section id="cards" class="study" hidden>
       <div class="card-toolbar">
@@ -546,6 +554,6 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=49"></script>
+<script type="module" src="./app.mjs?v=50"></script>
 </body>
 </html>

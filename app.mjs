@@ -625,31 +625,17 @@ function showPage(page, focus = true) {
     renderProfile();
   }
   document.documentElement.toggleAttribute('data-legacy-scenery',
-    inStudy || (page === 'vocabulary' && Boolean(vocabularyScope)));
-  if (focus) heading.focus({ preventScroll: page === 'shop' });
+    (inStudy && page !== 'sets') || (page === 'vocabulary' && Boolean(vocabularyScope)));
+  if (focus) heading.focus({ preventScroll: page === 'shop' || page === 'sets' });
 }
 const catalogItems = Object.values(sets).flatMap(set => set.items);
 function renderLearning() {
-  function tile(id, index) {
+  function tile(id) {
     const set = sets[id];
     const known = set.items.filter(item => marks.get(item) === 'known').length;
+    const available = hasSetAccess(id);
     const row = document.createElement('li');
-    const visual = document.createElement('div');
-    visual.className = 'learn-set-art';
-    visual.setAttribute('aria-hidden', 'true');
-    const character = document.createElement('span');
-    character.className = 'scene-cat';
-    const mascot = id === 'food' || (id !== 'travel' && index % 2 === 0) ? 'mark' : 'bao';
-    for (const part of ['body', 'head']) {
-      const image = document.createElement('img');
-      image.className = 'scene-' + part;
-      image.src = './' + mascot + '-' + part + '.svg';
-      image.alt = '';
-      character.append(image);
-    }
-    const themeArt = document.createElement('span');
-    themeArt.className = 'postal-art art-' + id;
-    visual.append(character, themeArt);
+    row.dataset.available = available;
     const description = document.createElement('div');
     description.className = 'learn-set-details';
     const title = document.createElement('h3');
@@ -657,33 +643,43 @@ function renderLearning() {
     const chinese = document.createElement('span');
     chinese.lang = 'zh-CN';
     chinese.textContent = set.chinese;
-    const meter = document.createElement('progress');
-    meter.max = set.items.length;
-    meter.value = known;
-    meter.setAttribute('aria-label', 'Изучено в наборе «' + set.title + '»');
     const count = document.createElement('p');
-    count.textContent = known + ' из ' + set.items.length + ' изучено';
+    count.textContent = `${known} из ${set.items.length}${available ? ' изучено' : ''}`;
+    description.append(title, chinese, count);
+    if (available) {
+      const meter = document.createElement('div');
+      meter.className = 'sets-meter';
+      const progress = document.createElement('progress');
+      progress.max = set.items.length;
+      progress.value = known;
+      progress.setAttribute('aria-label', 'Изучено в наборе «' + set.title + '»');
+      const percent = document.createElement('span');
+      percent.textContent = Math.round(known / set.items.length * 100) + '%';
+      percent.setAttribute('aria-hidden', 'true');
+      meter.append(progress, percent);
+      description.append(meter);
+    }
     const start = document.createElement('button');
     start.type = 'button';
-    start.disabled = !hasSetAccess(id);
-    start.className = start.disabled ? '' : 'primary';
+    start.disabled = !available;
     start.textContent = start.disabled ? 'Недоступно' : 'Учить';
     start.setAttribute('aria-label', start.textContent + ' — ' + set.title);
     start.onclick = () => {
       selectCardSet(id);
       navigateTo('cards');
     };
-    description.append(title, chinese, meter, count, start);
-    row.append(visual, description);
+    description.append(start);
+    row.append(renderSetArt(id, available), description);
     return row;
   }
   byId('starterSets').replaceChildren(...[...chosen].map(tile));
   byId('otherSetsTitle').textContent = promotionActive() ? 'Другие наборы' : 'Недоступные наборы';
   byId('otherSets').replaceChildren(...Object.keys(sets).filter(id => !chosen.has(id)).map(tile));
+  byId('learnCatalogTotal').textContent = catalogItems.length;
   const totals = [
-    ['Изучено', catalogItems.filter(id => marks.get(id) === 'known').length, 'introduction'],
-    ['На повторение', catalogItems.filter(id => ['review','learning'].includes(marks.get(id))).length, 'time'],
-    ['Не изучено', catalogItems.filter(id => !marks.has(id)).length, 'letter'],
+    ['Изучено', catalogItems.filter(id => marks.get(id) === 'known').length, 'step-book'],
+    ['На повторение', catalogItems.filter(id => ['review','learning'].includes(marks.get(id))).length, 'nav-words'],
+    ['Не изучено', catalogItems.filter(id => !marks.has(id)).length, 'step-envelope'],
   ];
   byId('learnTotals').replaceChildren(...totals.map(([label, value, art]) => {
     const cell = document.createElement('div');
@@ -691,12 +687,45 @@ function renderLearning() {
     term.textContent = label;
     const count = document.createElement('dd');
     count.textContent = value;
-    const illustration = document.createElement('span');
-    illustration.className = 'postal-art art-' + art;
-    illustration.setAttribute('aria-hidden', 'true');
-    cell.append(term, count, illustration);
+    const illustration = document.createElement('img');
+    illustration.src = './home-redesign/' + art + '.svg';
+    illustration.alt = '';
+    cell.append(illustration, term, count);
     return cell;
   }));
+}
+function renderSetArt(id, available) {
+  const visual = document.createElement('div');
+  visual.className = 'vocabulary-set-visual';
+  visual.dataset.set = id;
+  visual.setAttribute('aria-hidden', 'true');
+  const pictorialTopic = ['food', 'travel', 'introduction'].includes(id);
+  const art = document.createElement('img');
+  art.className = 'vocabulary-set-art' + (pictorialTopic ? ' vocabulary-set-scene' : '');
+  art.src = './vocabulary-art/topic-' + id + (pictorialTopic ? '.webp' : '.svg');
+  if (id === 'food') art.src += '?v=2';
+  art.alt = '';
+  visual.append(art);
+  if (id === 'travel' || id === 'introduction') {
+    const decorations = document.createElement('span');
+    decorations.className = 'vocabulary-set-decoration';
+    const labels = id === 'travel' ? ['北京'] : ['你好!', '我很好!'];
+    for (const text of labels) {
+      const label = document.createElement('span');
+      label.lang = 'zh-CN';
+      label.textContent = text;
+      decorations.append(label);
+    }
+    visual.append(decorations);
+  }
+  if (!available) {
+    const lock = document.createElement('img');
+    lock.className = 'vocabulary-set-lock';
+    lock.src = './vocabulary-art/lock.svg';
+    lock.alt = '';
+    visual.append(lock);
+  }
+  return visual;
 }
 function renderVocabularyOverview() {
   function tile(id) {
@@ -707,37 +736,8 @@ function renderVocabularyOverview() {
     link.className = 'vocabulary-set';
     link.href = available ? '#vocabulary/' + id : '#shop';
     link.dataset.available = available;
-    const visual = document.createElement('div');
-    visual.className = 'vocabulary-set-visual';
-    visual.dataset.set = id;
-    visual.setAttribute('aria-hidden', 'true');
-    const pictorialTopic = ['food', 'travel', 'introduction'].includes(id);
-    const art = document.createElement('img');
-    art.className = 'vocabulary-set-art' + (pictorialTopic ? ' vocabulary-set-scene' : '');
-    art.src = './vocabulary-art/topic-' + id + (pictorialTopic ? '.webp' : '.svg');
-    if (id === 'food') art.src += '?v=2';
-    art.alt = '';
-    visual.append(art);
-    if (id === 'travel' || id === 'introduction') {
-      const decorations = document.createElement('span');
-      decorations.className = 'vocabulary-set-decoration';
-      const labels = id === 'travel' ? ['北京'] : ['你好!', '我很好!'];
-      for (const text of labels) {
-        const label = document.createElement('span');
-        label.lang = 'zh-CN';
-        label.textContent = text;
-        decorations.append(label);
-      }
-      visual.append(decorations);
-    }
-    if (!available) {
-      link.setAttribute('aria-label', set.title + ', набор закрыт. Открыть в магазине');
-      const lock = document.createElement('img');
-      lock.className = 'vocabulary-set-lock';
-      lock.src = './vocabulary-art/lock.svg';
-      lock.alt = '';
-      visual.append(lock);
-    }
+    if (!available) link.setAttribute('aria-label', set.title + ', набор закрыт. Открыть в магазине');
+    const visual = renderSetArt(id, available);
     const footer = document.createElement('div');
     footer.className = 'vocabulary-set-footer';
     const title = document.createElement('strong');

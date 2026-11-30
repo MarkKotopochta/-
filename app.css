@@ -968,13 +968,6 @@ body::before {
 }
 
 /* Study catalogue follows the public page's envelope layout. */
-body[data-page='sets'] .workspace > main {
-  margin: 0;
-  overflow-x: clip;
-  padding: 24px clamp(22px, 7vw, 118px) 52px;
-}
-body[data-page='sets'] #heading, #sets { width: min(100%, 1050px); margin-inline: auto; }
-body[data-page='sets'] #heading { margin-bottom: 8px; text-align: left; font: 500 clamp(2.2rem, 4.5vw, 3.65rem)/1.1 Rubik, system-ui, sans-serif; }
 #exitStudy {
   position: relative;
   z-index: 1;
@@ -985,63 +978,7 @@ body[data-page='sets'] #heading { margin-bottom: 8px; text-align: left; font: 50
   font-weight: 700;
   text-underline-offset: 3px;
 }
-body[data-page='sets'] #exitStudy { width: min(100%,1050px); }
 body[data-page='cards'] #exitStudy { width: min(100%,700px); }
-.learn-sets > li:has(button:disabled) > .learn-set-art { opacity: .66; }
-.learn-intro { margin: 0 0 18px; }
-.learn-sets {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 2vw, 22px);
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.learn-sets > li, .learn-progress {
-  border: solid 5px transparent;
-  border-radius: 15px;
-  background:
-    linear-gradient(var(--paper), var(--paper)) padding-box,
-    repeating-linear-gradient(135deg, #a82f28 0 9px, #f3ecdf 9px 17px, #2e3a55 17px 26px, #f3ecdf 26px 34px) border-box;
-}
-.learn-sets > li { display: grid; overflow: hidden; }
-.learn-set-art {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-inline: 11%;
-  min-height: clamp(118px, 15vw, 168px);
-  background: linear-gradient(#f0ca8d65, #f0ca8d65), url('./paper.png') center / 480px;
-}
-.learn-set-art .scene-cat { top: 3%; left: 37%; height: 154%; }
-.learn-set-art .postal-art { width: min(28%, 76px); }
-.learn-set-details { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 10px; padding: 12px 14px 14px; }
-.learn-set-details h3 { margin: 0; font-size: clamp(1rem, 2vw, 1.28rem); }
-.learn-set-details span { color: inherit; opacity: .74; }
-.learn-set-details progress, .learn-set-details p, .learn-set-details button { grid-column: 1 / -1; }
-.learn-set-details progress { width: 100%; height: 10px; margin-top: 3px; accent-color: #41715e; }
-.learn-set-details p { margin: 0 0 5px; font-size: .88rem; }
-.learn-set-details button { width: 100%; border-radius: 999px; }
-.learn-progress { margin: 20px 0 30px; padding: 14px; }
-.learn-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.learn-section-heading h2 { margin: 0; font-size: clamp(1.2rem, 2vw, 1.45rem); }
-.learn-section-heading button { min-height: 36px; padding-block: 5px; }
-.learn-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.learn-totals > div { display: grid; grid-template-columns: 1fr auto; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
-.learn-totals dt { grid-column: 1; font-size: .9rem; }
-.learn-totals dd { grid-column: 1; margin: 2px 0 0; font-size: 1.65rem; font-weight: 700; }
-.learn-totals .postal-art { grid-column: 2; grid-row: 1 / 3; align-self: center; width: clamp(24px, 5vw, 46px); }
-@media (max-width: 680px) {
-  .learn-sets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .learn-totals .postal-art { display: none; }
-}
-@media (max-width: 420px) {
-  .learn-set-details { grid-template-columns: 1fr; }
-  .learn-set-details h3 { font-size: .98rem; }
-  .learn-set-art .scene-cat { height: 132%; left: 34%; }
-}
 
 /* The flashcard is a sheet inside the same airmail envelope as the catalogue. */
 body[data-page='cards'] .workspace > main {
@@ -1076,9 +1013,7 @@ body[data-page='cards'] #heading {
 .card-answer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; }
 .card-answer p { margin: 0; }
 .card-answer .card-meaning { font-size: clamp(1.25rem, 4vw, 1.8rem); font-weight: 700; }
-.daily-entry { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
-.daily-entry h2, .daily-entry p, .card-summary h2 { margin: 0; }
-.daily-entry p { margin-top: 5px; }
+.card-summary h2 { margin: 0; }
 .card-summary { text-align: center; margin-top: 16px; }
 .card-summary a { display: inline-block; margin: 4px 8px; }
 .card-rotor { display: grid; transform-style: preserve-3d; }
