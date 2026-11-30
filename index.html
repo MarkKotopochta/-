@@ -12,11 +12,17 @@
   catch { /* Use the system preference if storage is unavailable. */ }
   root.dataset.theme = dark ? 'dark' : 'light';
 </script>
-<link rel="stylesheet" href="./app.css?v=53">
-<link rel="stylesheet" href="./home-redesign.css?v=6">
+<style>
+  body { margin: 0; background: #f7efdf; }
+  [data-theme='dark'] body { background: #171c2f; }
+  :root:not([data-legacy-scenery]) .scenery { display: none; }
+</style>
+<link rel="stylesheet" href="./app.css?v=54">
+<link rel="stylesheet" href="./home-redesign.css?v=7">
 <link rel="stylesheet" href="./learning.css?v=1">
 <link rel="stylesheet" href="./vocabulary-overview.css?v=1">
 <link rel="stylesheet" href="./shop-redesign.css?v=2">
+<link rel="stylesheet" href="./profile-redesign.css?v=1">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
@@ -31,7 +37,7 @@
     </nav>
     <div class="header-actions">
       <a class="home-profile" href="#profile" aria-label="Мой прогресс, открыть профиль">
-        <span class="home-profile-avatar"><img src="./home-redesign/brand-mark-bust.webp" alt=""></span>
+        <span class="home-profile-avatar"><img id="headerAvatar" src="./home-redesign/brand-mark-bust.webp" alt=""></span>
         <span class="home-profile-stats">
           <span><img id="homeStreakFlame" class="streak-flame" src="./profile-art/02-streak-flame.svg" alt=""><span id="homeStreak">0 дней</span></span>
           <span id="homeHeaderWords">0 слов</span>
@@ -432,15 +438,18 @@
       </div>
     </section>
     <section id="profile" aria-labelledby="profileHeading" hidden>
-      <div class="profile-grid">
+      <div class="profile-top">
         <section class="profile-identity">
-          <h1 id="profileHeading" tabindex="-1">Личный профиль <img src="./profile-art/04-branch.svg" alt=""></h1>
+          <h1 id="profileHeading" tabindex="-1">Личный профиль <img src="./home-redesign/ui-leaf-cluster.svg" alt=""></h1>
           <div class="profile-postcard">
-            <h2>Карточка почтальона</h2>
             <img class="profile-card-cancel" src="./profile-art/04-cancel-with-stamp.svg" alt="">
             <div class="profile-postcard-content">
-              <img class="profile-portrait" src="./profile-art/04-profile-portrait.svg" alt="Марк">
+              <button id="editProfileAvatar" class="profile-avatar-button" type="button" aria-haspopup="dialog">
+                <img id="profileAvatar" src="./home-redesign/brand-mark-bust.webp" alt="">
+                <span>Сменить аватар</span>
+              </button>
               <div class="profile-address">
+                <h2>Карточка почтальона</h2>
                 <div id="profileNameDisplay">
                   <strong id="profileName">Ученик</strong>
                   <p id="profileRank"></p>
@@ -456,20 +465,16 @@
                 </form>
               </div>
             </div>
+            <dl id="stats" aria-label="Почтовая статистика">
+              <div><dt><img src="./home-redesign/step-book.svg" alt="">Пройдено уроков</dt><dd id="profileLessons">0</dd></div>
+              <div><dt><img src="./profile-art/04-stat-icon-dialogue.svg" alt="">Диалоги и рассказы</dt><dd id="profileTexts">0</dd></div>
+              <div><dt><img src="./home-redesign/nav-learn.svg" alt="">Выучено слов</dt><dd id="profileWords">0</dd></div>
+              <div><dt><img src="./profile-art/04-stat-icon-xp.svg" alt="">Всего опыта</dt><dd id="profileXP" aria-label="0 XP">0</dd></div>
+            </dl>
           </div>
         </section>
-        <section class="profile-statistics" aria-labelledby="profileStatsHeading">
-          <h2 id="profileStatsHeading">Почтовая статистика</h2>
-          <dl id="stats">
-            <div><dt><img src="./profile-art/04-stat-icon-lesson.svg" alt="">Пройдено уроков</dt><dd id="profileLessons">0</dd></div>
-            <div><dt><img src="./profile-art/04-stat-icon-dialogue.svg" alt="">Диалоги и рассказы</dt><dd id="profileTexts">0</dd></div>
-            <div><dt><img src="./profile-art/04-stat-icon-words.svg" alt="">Выучено слов</dt><dd id="profileWords">0</dd></div>
-            <div><dt><img src="./profile-art/04-stat-icon-xp.svg" alt="">Всего опыта</dt><dd id="profileXP">0 XP</dd></div>
-          </dl>
-        </section>
-        <section class="profile-activity profile-panel" aria-labelledby="profileActivityHeading">
-          <div class="profile-calendar">
-            <h2 id="profileActivityHeading">Календарь активности</h2>
+        <section class="profile-calendar profile-panel" aria-labelledby="profileActivityHeading">
+            <h2 id="profileActivityHeading"><img src="./shop-redesign-art/filter-subscription.svg" alt="">Календарь активности</h2>
             <div class="profile-month">
               <button type="button" id="profilePrevMonth" aria-label="Предыдущий месяц">‹</button>
               <strong id="profileMonth" aria-live="polite"></strong>
@@ -479,26 +484,40 @@
               <thead><tr><th scope="col">Пн</th><th scope="col">Вт</th><th scope="col">Ср</th><th scope="col">Чт</th><th scope="col">Пт</th><th scope="col">Сб</th><th scope="col">Вс</th></tr></thead>
               <tbody id="profileDays"></tbody>
             </table>
-          </div>
-          <div class="profile-streak">
-            <h2>Ударный режим</h2>
-            <div class="profile-flame"><img id="profileStreakFlame" class="streak-flame" src="./profile-art/02-streak-flame.svg" alt=""><strong id="profileStreak">0</strong></div>
-            <p id="profileStreakCaption">дней подряд</p>
-          </div>
         </section>
+        <section class="profile-streak profile-panel" aria-labelledby="profileStreakHeading">
+          <h2 id="profileStreakHeading"><img id="profileStreakFlame" class="streak-flame" src="./profile-art/02-streak-flame.svg" alt="">Ударный режим</h2>
+          <div class="profile-streak-scene">
+            <img id="profileStreakArt" width="540" height="540" alt="">
+            <div class="profile-streak-card"><strong id="profileStreak">0</strong><span id="profileStreakCaption">дней</span></div>
+          </div>
+          <p id="profileStreakMessage"></p>
+        </section>
+      </div>
+      <div class="profile-lower">
         <section class="profile-achievements profile-panel" aria-labelledby="profileAwardsHeading">
-          <h2 id="profileAwardsHeading">Мои марки и достижения</h2>
+          <h2 id="profileAwardsHeading"><img src="./profile-art/04-stat-icon-xp.svg" alt="">Мои марки и достижения</h2>
           <ul id="profileAwards"></ul>
         </section>
         <section class="profile-sets profile-panel" aria-labelledby="profileSetsHeading">
-          <h2 id="profileSetsHeading">Мои наборы</h2>
-          <div id="setStats"></div>
+          <h2 id="profileSetsHeading"><img src="./home-redesign/nav-learn.svg" alt="">Мои наборы</h2>
+          <ul id="setStats"></ul>
         </section>
       </div>
     </section>
   </main>
 </div>
 </div>
+<dialog id="profileAvatarDialog" aria-labelledby="profileAvatarDialogTitle">
+  <h2 id="profileAvatarDialogTitle">Сменить аватар</h2>
+  <form id="profileAvatarForm">
+    <fieldset id="profileAvatarOptions"><legend>Стартовые аватары</legend></fieldset>
+    <div class="profile-avatar-actions">
+      <button type="button" id="cancelProfileAvatar">Отмена</button>
+      <button type="submit" class="primary">Сохранить</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="shopGift" class="shop-gift" aria-labelledby="shopGiftTitle" aria-describedby="shopGiftAccess">
   <div class="shop-gift-heading">
     <img src="./mark.svg?v=2" alt="Марк">
@@ -527,6 +546,6 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=47"></script>
+<script type="module" src="./app.mjs?v=48"></script>
 </body>
 </html>

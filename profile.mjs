@@ -18,6 +18,23 @@ export function currentStreak(days, today) {
   return streak;
 }
 
+const streakStages = [
+  [0, 'nap', 'Марк просыпается!'],
+  [4, 'small-flame', 'Огонёк разгорается!'],
+  [8, 'hug', 'Марк радуется твоей серии!'],
+  [12, 'jump', 'Пора прыгать от радости!'],
+  [16, 'run', 'Марк мчит с доставкой!'],
+  [20, 'trophy', 'Марк празднует с кубком!'],
+  [24, 'cards', 'Марк покорил гору карточек!'],
+  [28, 'king', 'Марк стал королём авиапочты!'],
+  [30, 'flex', 'Марк в отличной форме!'],
+];
+
+export function streakStage(days) {
+  const [, art, message] = streakStages.findLast(([minimum]) => days >= minimum);
+  return { art, message: days === 0 ? 'Начнём новую серию?' : message };
+}
+
 function longestStreak(days, today) {
   const todayKey = dateKey(today);
   const dates = [...days].filter(key => key <= todayKey).sort();

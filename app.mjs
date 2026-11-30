@@ -3,7 +3,7 @@ import { sets } from './catalog.mjs?v=8';
 import { assembleDialogue, assembleStory, dialogueLengths, dialogueVocabulary } from './dialogues.mjs?v=7';
 import { bankWords, freeWordLimit, rememberBankWord } from './dialogue-bank.mjs?v=1';
 import { addSessionRepeat, chooseDailyCards, planCardReview } from './daily-cards.mjs?v=2';
-import { currentStreak, dateKey, profileProgress, studyDate, studyMonth, weekdayLabels } from './profile.mjs';
+import { currentStreak, dateKey, profileProgress, streakStage, studyDate, studyMonth, weekdayLabels } from './profile.mjs?v=2';
 
 const byId = id => document.getElementById(id);
 const storageKey = 'kotopochta-chinese-food';
@@ -12,6 +12,7 @@ const claimedSetsKey = 'kotopochta-claimed-sets';
 const activityKey = 'kotopochta-study-days';
 const masteredWordsKey = 'kotopochta-mastered-words';
 const profileNameKey = 'kotopochta-profile-name';
+const profileAvatarKey = 'kotopochta-profile-avatar';
 const wordCollectionKey = 'kotopochta-dialogue-words';
 const promotionEndsAt = Date.parse('2027-02-01T00:00:00+03:00');
 const promotionDate = new Intl.DateTimeFormat('ru', {
@@ -84,9 +85,6 @@ const masteredWords = new Set(storedMasteredWords());
 function setTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   byId('theme').setAttribute('aria-pressed', dark);
-  const label = dark ? 'Светлая тема' : 'Тёмная тема';
-  byId('theme').textContent = label;
-  byId('theme').setAttribute('aria-label', label);
 }
 setTheme(document.documentElement.dataset.theme === 'dark');
 byId('theme').onclick = () => {
@@ -626,6 +624,8 @@ function showPage(page, focus = true) {
     heading = byId('profileHeading');
     renderProfile();
   }
+  document.documentElement.toggleAttribute('data-legacy-scenery',
+    inStudy || (page === 'vocabulary' && Boolean(vocabularyScope)));
   if (focus) heading.focus({ preventScroll: page === 'shop' });
 }
 const catalogItems = Object.values(sets).flatMap(set => set.items);
@@ -845,6 +845,59 @@ for (const button of byId('filters').querySelectorAll('button')) {
 }
 const storedName = load(profileNameKey, '');
 let profileName = typeof storedName === 'string' ? storedName.trim().slice(0, 40) : '';
+const profileAvatars = new Map([
+  ['mark', 'Марк'], ['listen', 'Марк в наушниках'], ['microphone', 'Марк с микрофоном'],
+  ['thinking', 'Марк задумчивый'], ['happy', 'Марк радостный'], ['barista', 'Марк-бариста'],
+  ['raincoat', 'Марк в дождевике'], ['detective', 'Марк-сыщик'], ['winter', 'Марк в зимнем шарфе'],
+]);
+const savedAvatar = load(profileAvatarKey, 'mark');
+let selectedAvatar = profileAvatars.has(savedAvatar) ? savedAvatar : 'mark';
+const avatarPath = id => id === 'mark' ? './home-redesign/brand-mark-bust.webp' : './profile-redesign-art/avatar-' + id + '.webp';
+function renderAvatar() {
+  for (const id of ['headerAvatar', 'profileAvatar']) {
+    const image = byId(id);
+    image.src = avatarPath(selectedAvatar);
+    image.dataset.avatar = selectedAvatar;
+  }
+}
+renderAvatar();
+const avatarDialog = byId('profileAvatarDialog');
+const avatarForm = byId('profileAvatarForm');
+let avatarOptionsReady = false;
+byId('editProfileAvatar').onclick = () => {
+  if (!avatarOptionsReady) {
+    for (const [id, name] of profileAvatars) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'avatar';
+      input.value = id;
+      const image = document.createElement('img');
+      image.src = avatarPath(id);
+      image.alt = '';
+      image.width = image.height = 240;
+      const caption = document.createElement('span');
+      caption.textContent = name;
+      label.append(input, image, caption);
+      byId('profileAvatarOptions').append(label);
+    }
+    avatarOptionsReady = true;
+  }
+  const current = avatarForm.elements.avatar;
+  current.value = selectedAvatar;
+  avatarDialog.showModal();
+  avatarForm.querySelector('input:checked').focus();
+};
+byId('cancelProfileAvatar').onclick = () => avatarDialog.close();
+avatarForm.onsubmit = event => {
+  event.preventDefault();
+  const choice = new FormData(avatarForm).get('avatar');
+  if (!profileAvatars.has(choice)) return;
+  selectedAvatar = choice;
+  save(profileAvatarKey, choice);
+  renderAvatar();
+  avatarDialog.close();
+};
 function editName(edit) {
   byId('profileNameDisplay').hidden = edit;
   byId('profileNameForm').hidden = !edit;
@@ -882,7 +935,7 @@ const profileDayLabels = {
 };
 function renderProfileCalendar(today = studyDate()) {
   const { label, days } = studyMonth(today, profileMonthOffset, studyDays);
-  byId('profileMonth').textContent = label;
+  byId('profileMonth').textContent = label[0].toUpperCase() + label.slice(1).replace(/\sг\.$/, '');
   byId('profileNextMonth').disabled = profileMonthOffset === 0;
   const weeks = document.createDocumentFragment();
   for (let offset = 0; offset < days.length; offset += 7) {
@@ -926,15 +979,21 @@ function renderProfile() {
   byId('profileLessons').textContent = profileNumber.format(lessons);
   byId('profileTexts').textContent = profileNumber.format(texts);
   byId('profileWords').textContent = profileNumber.format(knownWords().size);
-  byId('profileXP').textContent = profileNumber.format(xp) + ' XP';
+  byId('profileXP').textContent = profileNumber.format(xp);
+  byId('profileXP').setAttribute('aria-label', profileNumber.format(xp) + ' XP');
   byId('profileStreak').textContent = profileNumber.format(streak);
+  byId('profileStreak').dataset.long = streak >= 100;
   byId('profileStreakFlame').dataset.active = streak > 0;
-  byId('profileStreakCaption').textContent = counted(streak, ['день', 'дня', 'дней']).split(' ')[1] + ' подряд';
+  byId('profileStreakCaption').textContent = counted(streak, ['день', 'дня', 'дней']).split(' ')[1];
+  const stage = streakStage(streak);
+  byId('profileStreakArt').src = './profile-redesign-art/streak-' + stage.art + '.webp';
+  byId('profileStreakMessage').textContent = stage.message;
   renderProfileCalendar(today);
   byId('profileAwards').replaceChildren(...achievements.map(([id, name, requirement, earned]) => {
     const item = document.createElement('li');
+    item.title = name + ' · ' + (earned ? 'Получена' : requirement);
     const mark = document.createElement('img');
-    mark.src = './profile-art/00-reward-' + id + (earned ? '' : '-locked') + '.svg?v=2';
+    mark.src = './profile-art/00-reward-' + id + (earned ? '' : '-locked') + '.svg?v=' + (id === 'words-100-mark' ? '3' : '2');
     mark.alt = '';
     mark.width = 144;
     mark.height = 184;
@@ -945,14 +1004,32 @@ function renderProfile() {
     item.append(mark, caption, status);
     return item;
   }));
-  byId('setStats').replaceChildren(...Object.values(sets).map(({ title, items }) => {
+  byId('setStats').replaceChildren(...Object.entries(sets).map(([id, { title, items }]) => {
+    const available = hasSetAccess(id);
     const count = items.filter(item => marks.get(item) === 'known').length;
-    const label = document.createElement('label');
+    const row = document.createElement('li');
+    row.dataset.available = available;
+    const icon = document.createElement('img');
+    const format = ['food', 'travel', 'introduction'].includes(id) ? 'webp' : 'svg';
+    icon.src = './vocabulary-art/topic-' + id + '.' + format + (id === 'food' ? '?v=2' : '');
+    icon.alt = '';
+    const label = document.createElement('strong');
+    label.textContent = title;
     const bar = document.createElement('progress');
     bar.max = items.length;
     bar.value = count;
-    label.append(title + ' · ' + count + ' из ' + items.length, bar);
-    return label;
+    bar.setAttribute('aria-label', 'Изучено в наборе «' + title + '»');
+    const counter = document.createElement('span');
+    counter.textContent = count + ' из ' + items.length;
+    row.append(icon, label, bar, counter);
+    if (!available) {
+      const lock = document.createElement('img');
+      lock.className = 'profile-set-lock';
+      lock.src = './vocabulary-art/lock.svg';
+      lock.alt = 'Набор закрыт';
+      row.append(lock);
+    }
+    return row;
   }));
 }
 
@@ -1508,6 +1585,7 @@ function updateTopHeader(page) {
 function showDestination(focus) {
   const isLanding = !location.hash || ['#home', '#how'].includes(location.hash);
   document.documentElement.toggleAttribute('data-home-view', isLanding);
+  document.documentElement.removeAttribute('data-legacy-scenery');
   if (!isLanding && activeCat) {
     pinnedCat = undefined;
     showHomeCat();
@@ -1533,6 +1611,7 @@ function showDestination(focus) {
     updateTopHeader('learn');
     byId('workspace').hidden = true;
     byId('welcome').hidden = false;
+    document.documentElement.setAttribute('data-legacy-scenery', '');
     if (focus) byId('topics').querySelector('input')?.focus();
   }
 }
