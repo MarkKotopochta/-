@@ -852,7 +852,7 @@ const profileAvatars = new Map([
 ]);
 const savedAvatar = load(profileAvatarKey, 'mark');
 let selectedAvatar = profileAvatars.has(savedAvatar) ? savedAvatar : 'mark';
-const avatarPath = id => id === 'mark' ? './home-redesign/brand-mark-bust.webp' : './profile-redesign-art/avatar-' + id + '.webp';
+const avatarPath = id => id === 'mark' ? './home-redesign/brand-mark-bust.webp' : `./profile-redesign-art/avatar-${id}.webp?v=2`;
 function renderAvatar() {
   for (const id of ['headerAvatar', 'profileAvatar']) {
     const image = byId(id);
