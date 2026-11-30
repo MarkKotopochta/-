@@ -1,0 +1,131 @@
+/* Internal dictionary and collection — shared postal visual system. */
+body:has(#vocabulary:is(:has(#vocabularyDetail:not([hidden])),:has(#wordCollection:not([hidden]))):not([hidden]))::before {
+  mask: linear-gradient(#000 0 0) top / 100% var(--frame-top) no-repeat;
+}
+.site-scene:has(#vocabulary:not([hidden]) .dictionary-page:not([hidden])) {
+  background: linear-gradient(#fff5e649,#fff5e63b),url('./paper.png') center / 720px;
+}
+[data-theme='dark'] .site-scene:has(#vocabulary:not([hidden]) .dictionary-page:not([hidden])) {
+  background:#171c2f url('./paper.png') center / 720px; background-blend-mode:soft-light;
+}
+body[data-page='vocabulary'] #workspace > main:has(.dictionary-page:not([hidden])) {
+  --dictionary-width:100%;
+  margin:0;padding:clamp(12px,1.35vw,25px) 0 32px;overflow-x:clip;
+}
+.dictionary-page {
+  --dict-ink:#2c1b10;--dict-muted:#6a5139;--dict-edge:#c6a378;--dict-line:#decaab;
+  --dict-panel:linear-gradient(125deg,#fff9ee,#fbefd9);--dict-header:linear-gradient(#fff0d3,#f9e3bd);
+  --dict-shadow:#ab7b4538;--dict-green:#3c721d;--dict-track:#e8d2ae;
+  --dict-cream:url('./home-redesign/ui-button-cream.svg');--dict-red:url('./home-redesign/ui-button-red.svg');
+  --dict-green-btn:url('./home-redesign/ui-button-green.svg');--dict-amber:url('./cards-redesign-art/button-amber.svg');
+  --word-grid:minmax(0,1.07fr) minmax(0,1.12fr) minmax(0,1.04fr) minmax(70px,.67fr) minmax(0,1.8fr) minmax(126px,.98fr);
+  --collection-grid:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.4fr) minmax(110px,.78fr);
+  --dict-gap:clamp(8px,1.3vw,24px);
+  color:var(--dict-ink);width:var(--redesign-width);margin-inline:auto;position:relative;
+}
+[data-theme='dark'] .dictionary-page {
+  --dict-ink:#fff1dc;--dict-muted:#e0d1b9;--dict-edge:#8f795f;--dict-line:#566174;
+  --dict-panel:linear-gradient(130deg,#303a54,#242d44);--dict-header:linear-gradient(#3d4860,#333e55);
+  --dict-shadow:#10172b99;--dict-green:#b8df80;--dict-track:#4d586b;
+}
+.dictionary-page::before {
+  content:'';position:absolute;top:-42px;left:calc(-1 * clamp(30px,5vw,85px));width:clamp(48px,5.15vw,92px);aspect-ratio:180/230;
+  background:url('./home-redesign/ui-leaf-cluster.svg') center/contain no-repeat;transform:rotate(30deg);pointer-events:none;
+}
+[data-theme='dark'] .dictionary-page::before{filter:brightness(.65)}
+.dictionary-top{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:center;gap:var(--dict-gap);margin-bottom:clamp(14px,1.1vw,22px)}
+.dictionary-intro{min-width:0;padding-left:clamp(0px,2.1vw,36px)}
+.dictionary-intro .dictionary-back{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:4px 17px;margin:0 0 9px;border-radius:20px;border:1px solid var(--dict-edge);box-shadow:0 2px 0 var(--dict-shadow);background:var(--dict-panel);color:var(--dict-ink);text-decoration:none;font-size:clamp(.95rem,1.35vw,1.4rem);line-height:1.15}
+.dictionary-intro .dictionary-back:hover{border-color:var(--dict-green);text-decoration:underline}
+.dictionary-intro h1{position:relative;margin:0 0 3px;text-align:left;font-size:clamp(2.5rem,4.2vw,4.75rem);font-weight:800;line-height:1.04;letter-spacing:-.025em;overflow-wrap:anywhere}
+.dictionary-intro h1::before{content:'';position:absolute;right:100%;top:.12em;width:.6em;height:.84em;background:url('./learning-art/joy-rays.svg') center/contain no-repeat;transform:rotate(-25deg);pointer-events:none}
+#dictionaryChinese{font-weight:650;font-size:.81em;color:var(--dict-muted);letter-spacing:0}
+.dictionary-intro .word-subtitle{margin:0;color:var(--dict-ink);font-size:clamp(1rem,1.7vw,1.9rem);line-height:1.25}
+.dictionary-summary,.dictionary-table,.dictionary-panel{min-width:0;background:var(--dict-panel);border:1.5px solid var(--dict-edge);border-radius:clamp(16px,1.48vw,25px);box-shadow:0 3px 0 var(--dict-shadow);color:var(--dict-ink)}
+.dictionary-summary{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1fr);align-items:center;padding:clamp(7px,.6vw,12px);gap:clamp(10px,1.4vw,25px)}
+.dictionary-summary-art{container-type:inline-size;height:clamp(105px,9vw,170px);min-width:0;display:grid;place-items:center;overflow:hidden;border-radius:14px}
+.dictionary-summary-art>img{width:100%;height:100%;object-fit:contain}
+.dictionary-summary-art .vocabulary-set-visual{width:100%;height:100%;aspect-ratio:auto;border-radius:14px}
+.dictionary-summary-art .vocabulary-set-scene{object-position:center 25%}
+.dictionary-summary-copy{min-width:0;padding:clamp(5px,.7vw,13px) clamp(6px,.65vw,12px)}
+.dictionary-summary-copy p{margin:0 0 12px;font-size:clamp(1.05rem,1.65vw,1.8rem);font-weight:750;line-height:1.2}
+.dictionary-progress-row{display:flex;align-items:center;gap:12px}
+.dictionary-progress-row strong{color:var(--dict-green);font-size:clamp(1.05rem,1.55vw,1.7rem);font-variant-numeric:tabular-nums}
+.dictionary-progress{min-width:0;flex:1;height:clamp(14px,1.55vw,28px);border-radius:99px;background:var(--dict-track);box-shadow:inset 0 2px 4px #5c3d2426;overflow:hidden}
+.dictionary-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(#84b941,#45821e);box-shadow:inset 0 1px 1px #e6ffc053}
+#vocabulary .dictionary-page .word-tools{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:var(--dict-gap);margin:0 0 clamp(14px,1.1vw,22px);align-items:center}
+.dictionary-page #filters{display:grid;grid-template-columns:repeat(4,minmax(0,auto));gap:clamp(5px,.55vw,10px)}
+#vocabulary .dictionary-page #filters button{min-height:clamp(44px,3.55vw,62px);padding:4px 12px 7px;border:0;border-radius:12px;background:var(--dict-cream) center/100% 100% no-repeat;color:#392416;box-shadow:none;font-size:clamp(.9rem,1.4vw,1.5rem);font-weight:750;white-space:nowrap}
+#vocabulary .dictionary-page #filters button[aria-pressed='true']{background-image:var(--dict-red);color:white}
+[data-theme='dark'] #vocabulary .dictionary-page #filters button:not([aria-pressed='true']){background:#37435d;border:1px solid var(--dict-edge);color:var(--dict-ink)}
+.dictionary-search{position:relative;min-width:0}
+.dictionary-search::before{content:'';position:absolute;left:15px;top:50%;width:23px;height:23px;background:var(--dict-muted);mask:url('./vocabulary-detail-art/search.svg') center/contain no-repeat;transform:translateY(-50%);pointer-events:none}
+#vocabulary .dictionary-page #search{width:100%;min-height:clamp(44px,3.3vw,58px);padding:9px 16px 9px 46px;border:1px solid var(--dict-edge);border-radius:13px;background:var(--dict-panel);color:var(--dict-ink);font-size:clamp(1rem,1.4vw,1.5rem)}
+#vocabulary .dictionary-page #search::placeholder{color:var(--dict-muted);opacity:1}
+.dictionary-table{overflow:hidden;--dict-grid:var(--word-grid)}
+.dictionary-columns{display:grid;grid-template-columns:var(--dict-grid);gap:var(--dict-gap);align-items:center;padding:clamp(12px,1.05vw,19px) clamp(13px,1.5vw,27px);background:var(--dict-header);font-size:clamp(.94rem,1.42vw,1.58rem);font-weight:750;text-align:center;line-height:1.2}
+.dictionary-columns span:nth-last-child(2){text-align:left}
+#vocabulary .dictionary-page #wordList,#vocabulary .dictionary-page #wordCollectionList{display:grid;gap:0;list-style:none;padding:0 clamp(13px,1.5vw,27px);margin:0;background:none;border:0}
+#vocabulary .dictionary-page #wordList li,#vocabulary .dictionary-page #wordCollectionList li{display:grid;grid-template-columns:var(--dict-grid);gap:var(--dict-gap);align-items:center;min-height:clamp(66px,4vw,78px);padding:clamp(7px,.45vw,12px) 0;background:none;border:0;border-bottom:1px solid var(--dict-line);border-radius:0;box-shadow:none;color:var(--dict-ink);font-size:clamp(1rem,1.48vw,1.64rem);line-height:1.25}
+#vocabulary .dictionary-page :is(#wordList,#wordCollectionList) li:last-child{border-bottom:0}
+#vocabulary .dictionary-page :is(#wordList,#wordCollectionList) li>*{min-width:0;overflow-wrap:anywhere}
+#vocabulary .dictionary-page #wordList strong,#vocabulary .dictionary-page .collection-hanzi{font-size:clamp(1.65rem,2.25vw,2.5rem);font-weight:650;line-height:1.12}
+#vocabulary .dictionary-page .word-audio-button{display:grid;place-items:center;justify-self:center;width:clamp(44px,3.2vw,56px);height:clamp(44px,3.2vw,56px);border-radius:50%;padding:0;background:linear-gradient(#f8f8d8,#dce3a2);border:1px solid #929c51;box-shadow:0 2px 0 #8e9b605e;color:#376a21}
+.dictionary-page .word-audio-button svg{width:25px;height:25px;stroke-width:1.9}
+.dictionary-page .word-audio-button:hover{filter:brightness(1.06)}
+#vocabulary .dictionary-page #wordList li>.rating-control{grid-column:auto;justify-content:center;min-height:44px;padding:4px 8px 7px;border:0;border-radius:11px;background:var(--dict-cream) center/100% 100% no-repeat;color:#392313;box-shadow:none;gap:5px}
+#vocabulary .dictionary-page #wordList li>.rating-control[data-rating='known']{background-image:var(--dict-green-btn);color:white}
+#vocabulary .dictionary-page #wordList li>.rating-control[data-rating='learning']{background-image:var(--dict-amber);color:#32220c}
+#vocabulary .dictionary-page #wordList li>.rating-control[data-rating='review']{background-image:var(--dict-red);color:white}
+[data-theme='dark'] #vocabulary .dictionary-page #wordList li>.rating-control[data-rating='']{background:#3a465e;border:1px solid var(--dict-edge);color:var(--dict-ink)}
+#vocabulary .dictionary-page #wordList .rating-result{background:none;color:inherit;font-weight:750;font-size:clamp(.9rem,1.22vw,1.35rem);padding:0;line-height:1.15;text-align:center}
+.dictionary-page .rating-control::after{width:17px;height:17px;border:0;margin-right:0;transform:none;background:currentColor;mask:url('./vocabulary-detail-art/down.svg') center/contain no-repeat}
+.dictionary-page .rating-control:focus-within,.dictionary-page :is(button,a,input):focus-visible{outline:2px solid var(--dict-green);outline-offset:3px}
+.dictionary-page #noWords{margin:0;padding:clamp(26px,4vw,60px);text-align:center;font-size:1.2rem;color:var(--dict-muted)}
+.collection-page .dictionary-top{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);margin-bottom:clamp(20px,2vw,36px)}
+.collection-summary{display:block;padding:clamp(8px,.8vw,15px)}
+.collection-summary .dictionary-summary-copy{padding:0 clamp(8px,.9vw,16px)}
+.collection-layout{display:grid;grid-template-columns:minmax(0,2.23fr) minmax(0,1fr);gap:var(--dict-gap);align-items:stretch}
+.collection-table{--dict-grid:var(--collection-grid)}
+.collection-columns span:nth-last-child(2){text-align:center}
+#vocabulary .dictionary-page #wordCollectionList li{min-height:clamp(66px,4.5vw,86px)}
+.collection-page .collection-remove{display:flex;justify-content:center;align-items:center;gap:5px;min-height:44px;padding:4px 9px 7px;border:0;border-radius:10px;background:var(--dict-cream) center/100% 100% no-repeat;color:#502513;box-shadow:none;font-size:clamp(.9rem,1.27vw,1.4rem);font-weight:750}
+.collection-remove::before{content:'';flex:none;width:20px;height:20px;background:url('./vocabulary-detail-art/remove.svg') center/contain no-repeat}
+[data-theme='dark'] .collection-page .collection-remove{background:#3d4860;border:1px solid var(--dict-edge);color:var(--dict-ink)}
+#wordCollection .collection-help{padding:clamp(14px,1.4vw,26px);display:flex;flex-direction:column;align-items:stretch;gap:8px;align-self:start;background:var(--dict-panel);border:1.5px solid var(--dict-edge)}
+.collection-help h2,.collection-empty h2{margin:0;font-size:clamp(1.45rem,2.15vw,2.4rem);font-weight:800;line-height:1.12}
+.collection-help h2{font-size:clamp(1.35rem,1.8vw,2.05rem)}
+.collection-help p,.collection-empty p{margin:0;font-size:clamp(1.03rem,1.45vw,1.6rem);line-height:1.35}
+.collection-help img{display:block;width:100%;height:auto;max-height:430px;object-fit:contain;object-position:center bottom;margin-top:8px}
+.collection-empty{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;min-height:clamp(330px,33vw,540px);padding:25px;text-align:center}
+.collection-empty img{width:min(72%,400px);height:auto;display:block;margin-bottom:8px}
+.collection-empty h2{font-size:clamp(1.8rem,3.25vw,3.5rem)}
+@media(max-width:1050px){
+  .dictionary-page{--dict-gap:12px;--word-grid:minmax(0,1.03fr) minmax(0,1.05fr) minmax(0,.95fr) 60px minmax(0,1.42fr) minmax(105px,1fr)}
+  #vocabulary .dictionary-page .word-tools{grid-template-columns:1fr}
+  .dictionary-intro{padding-left:12px}
+  .dictionary-intro h1::before{display:none}
+  .collection-layout{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+}
+@media(max-width:720px){
+  .dictionary-page{width:calc(100% - 24px)}
+  .dictionary-page::before{display:none}
+  .dictionary-top,.collection-page .dictionary-top{grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+  .dictionary-intro{padding-left:0}
+  .dictionary-intro h1{font-size:clamp(2.15rem,8vw,3.4rem)}
+  .dictionary-summary{grid-template-columns:minmax(0,.85fr) minmax(0,1fr)}
+  .dictionary-summary-art{height:clamp(84px,22vw,135px)}
+  .dictionary-summary-copy p{margin-bottom:7px}
+  .dictionary-page #filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dictionary-columns{display:none}
+  #vocabulary .dictionary-page #wordList li{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:'hanzi hanzi audio' 'pinyin reading audio' 'meaning meaning meaning' 'rating rating rating';gap:8px 12px;padding:13px 0}
+  .dictionary-hanzi{grid-area:hanzi}.dictionary-pinyin{grid-area:pinyin}.dictionary-reading{grid-area:reading}.dictionary-meaning{grid-area:meaning}.dictionary-page .word-audio-button{grid-area:audio}
+  #vocabulary .dictionary-page #wordList li>.rating-control{grid-area:rating;justify-self:end;width:min(100%,170px)}
+  .dictionary-pinyin::before,.dictionary-reading::before{display:block;color:var(--dict-muted);font-size:.72rem;line-height:1.15}
+  .dictionary-pinyin::before{content:'Пиньинь'}.dictionary-reading::before{content:'Чтение'}
+  .collection-layout{grid-template-columns:1fr}
+  #vocabulary .dictionary-page #wordCollectionList li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'term term' 'pinyin pinyin' 'meaning remove';gap:7px 12px;padding:13px 0}
+  .collection-hanzi{grid-area:term}.collection-pinyin{grid-area:pinyin;color:var(--dict-muted)}.collection-meaning{grid-area:meaning}.collection-remove{grid-area:remove;justify-self:end}
+  .collection-help img{max-height:250px}
+  .collection-empty{min-height:300px;padding:20px 10px}
+}

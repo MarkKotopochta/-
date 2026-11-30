@@ -33,18 +33,27 @@ let previousDialogue;
 function renderWordCollection() {
   const count = byId('wordCollectionCount');
   count.textContent = 'Сохранено ' + savedBankWords.size + ' из ' + freeWordLimit;
+  updateDictionaryProgress('collectionProgress', savedBankWords.size, freeWordLimit);
   byId('wordCollectionEmpty').hidden = savedBankWords.size > 0;
+  byId('collectionColumns').hidden = savedBankWords.size === 0;
   const list = byId('wordCollectionList');
+  list.hidden = savedBankWords.size === 0;
   list.replaceChildren(...[...savedBankWords].reverse().map(id => {
     const word = bankWords.get(id);
     const item = document.createElement('li');
-    const term = document.createElement('div');
     const chinese = document.createElement('strong');
     chinese.lang = 'zh-CN';
+    chinese.className = 'collection-hanzi';
     chinese.textContent = word.zh;
-    term.append(chinese, ' · ' + word.pinyin + ' · ' + word.ru);
+    const pinyin = document.createElement('span');
+    pinyin.className = 'collection-pinyin';
+    pinyin.textContent = word.pinyin;
+    const meaning = document.createElement('span');
+    meaning.className = 'collection-meaning';
+    meaning.textContent = word.ru;
     const remove = document.createElement('button');
     remove.type = 'button';
+    remove.className = 'collection-remove';
     remove.textContent = 'Удалить';
     remove.setAttribute('aria-label', 'Удалить из копилки: ' + word.ru);
     remove.onclick = () => {
@@ -53,9 +62,9 @@ function renderWordCollection() {
       save(wordCollectionKey, [...savedBankWords]);
       renderWordCollection();
       (list.children[nextIndex]?.querySelector('button') ??
-        list.lastElementChild?.querySelector('button') ?? byId('heading')).focus();
+        list.lastElementChild?.querySelector('button') ?? byId('collectionHeading')).focus();
     };
-    item.append(term, remove);
+    item.append(chinese, pinyin, meaning, remove);
     return item;
   }));
 }
@@ -632,8 +641,15 @@ function showPage(page, focus = true) {
     byId('wordCollection').hidden = vocabularyScope !== 'collection';
     workspaceHeading.textContent = vocabularyScope === 'collection' ? 'Копилка слов'
       : vocabularyScope === 'all' ? 'Словарь' : sets[vocabularyScope]?.title ?? 'Мой словарь';
-    if (vocabularyScope === 'collection') renderWordCollection();
-    else if (vocabularyScope) renderVocabulary();
+    workspaceHeading.hidden = true;
+    if (vocabularyScope === 'collection') {
+      heading = byId('collectionHeading');
+      renderWordCollection();
+    } else if (vocabularyScope) {
+      heading = byId('dictionaryHeading');
+      renderDictionaryHeader();
+      renderVocabulary();
+    }
     else {
       workspaceHeading.hidden = true;
       heading = byId('vocabularyHeading');
@@ -644,8 +660,8 @@ function showPage(page, focus = true) {
     heading = byId('profileHeading');
     renderProfile();
   }
-  document.documentElement.toggleAttribute('data-legacy-scenery', page === 'vocabulary' && Boolean(vocabularyScope));
-  if (focus) heading.focus({ preventScroll: ['shop', 'sets', 'cards', 'dialogue'].includes(page) });
+  document.documentElement.removeAttribute('data-legacy-scenery');
+  if (focus) heading.focus({ preventScroll: ['shop', 'sets', 'cards', 'dialogue', 'vocabulary'].includes(page) });
 }
 const catalogItems = Object.values(sets).flatMap(set => set.items);
 function renderLearning() {
@@ -799,24 +815,60 @@ function renderVocabularyOverview() {
   byId('vocabularyKnown').textContent = counted(known, ['слово', 'слова', 'слов']);
   byId('vocabularyRemaining').textContent = counted(items.size - known, ['слово', 'слова', 'слов']);
 }
+function updateDictionaryProgress(id, current, total) {
+    const progress = byId(id);
+    const percent = total ? Math.round(current / total * 100) : 0;
+    progress.setAttribute('aria-valuemax', String(total));
+    progress.setAttribute('aria-valuenow', String(current));
+    progress.setAttribute('aria-valuetext', current + ' из ' + total);
+    progress.firstElementChild.style.width = (total ? current / total * 100 : 0) + '%';
+    return percent;
+}
+function renderDictionaryHeader() {
+    const set = sets[vocabularyScope];
+    byId('dictionaryTitle').textContent = set?.title ?? 'Словарь';
+    byId('dictionaryChinese').textContent = set?.chinese ?? '';
+    const art = byId('dictionaryArt');
+    if (art.dataset.scope === vocabularyScope) return;
+    art.dataset.scope = vocabularyScope;
+    if (set) art.replaceChildren(renderSetArt(vocabularyScope, true));
+    else {
+      const image = document.createElement('img');
+      image.src = './vocabulary-art/dictionary-route.webp';
+      image.alt = '';
+      image.width = 900;
+      image.height = 414;
+      art.replaceChildren(image);
+    }
+}
+function syncDictionarySummary(availableItems) {
+    const count = availableItems.filter(item => marks.get(item) === 'known').length;
+    byId('filters').querySelector('[data-filter="known"]').textContent = 'Изученные (' + count + ')';
+    byId('dictionaryKnown').textContent = 'Изучено ' + count + ' из ' + availableItems.length;
+    byId('dictionaryPercent').textContent = updateDictionaryProgress('dictionaryProgress', count, availableItems.length) + '%';
+}
 function renderVocabulary() {
     const query = byId('search').value.trim().toLocaleLowerCase();
     const filter = byId('filters').querySelector('[aria-pressed="true"]').dataset.filter;
     const availableItems = vocabularyScope === 'all'
       ? Object.keys(sets).filter(hasSetAccess).flatMap(id => sets[id].items)
       : sets[vocabularyScope].items;
-    const knownCount = availableItems.filter(item => marks.get(item) === 'known').length;
-    byId('filters').querySelector('[data-filter="known"]').textContent = 'Изученные (' + knownCount + ')';
+    syncDictionarySummary(availableItems);
     byId('wordList').replaceChildren(...availableItems.filter(item => (!filter || marks.get(item) === filter) &&
         words[item].join(' ').toLocaleLowerCase().includes(query)).map(item => {
         const row = document.createElement('li');
         const hanzi = document.createElement('strong');
         hanzi.lang = 'zh-CN';
+        hanzi.className = 'dictionary-hanzi';
         hanzi.textContent = words[item][0];
-        const readings = document.createElement('span');
-        readings.className = 'word-reading';
-        readings.textContent = words[item].slice(1, 3).join(' · ');
+        const pinyin = document.createElement('span');
+        pinyin.className = 'dictionary-pinyin';
+        pinyin.textContent = words[item][1];
+        const reading = document.createElement('span');
+        reading.className = 'dictionary-reading';
+        reading.textContent = words[item][2];
         const meaning = document.createElement('span');
+        meaning.className = 'dictionary-meaning';
         meaning.textContent = words[item][3];
         const rating = document.createElement('select');
         const control = document.createElement('div');
@@ -830,6 +882,7 @@ function renderVocabulary() {
         const showRating = () => {
           result.textContent = rating.selectedOptions[0].textContent;
           result.dataset.rating = rating.value;
+          control.dataset.rating = rating.value;
         };
         showRating();
         control.append(result, rating);
@@ -844,11 +897,10 @@ function renderVocabulary() {
             byId('filters').querySelector('[aria-pressed="true"]').focus();
           } else {
             showRating();
-            const count = availableItems.filter(id => marks.get(id) === 'known').length;
-            byId('filters').querySelector('[data-filter="known"]').textContent = 'Изученные (' + count + ')';
+            syncDictionarySummary(availableItems);
           }
         };
-        row.append(hanzi, readings, vocabularyAudio(words[item][0]), meaning, control);
+        row.append(hanzi, pinyin, reading, vocabularyAudio(words[item][0]), meaning, control);
         return row;
       }));
     byId('noWords').hidden = byId('wordList').childElementCount > 0;

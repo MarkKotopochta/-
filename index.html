@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="./sets-redesign.css?v=2">
 <link rel="stylesheet" href="./cards-redesign.css?v=1">
 <link rel="stylesheet" href="./dialogue-redesign.css?v=1">
+<link rel="stylesheet" href="./vocabulary-detail.css?v=1">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
@@ -389,15 +390,54 @@
           </aside>
         </div>
       </div>
-      <div id="wordCollection" hidden>
-        <a class="vocabulary-back" href="#vocabulary">‹ К наборам слов</a>
-        <p id="wordCollectionCount" aria-live="polite"></p>
-        <p id="wordCollectionEmpty">Нажми на выделенное слово в диалоге и выбери «Запомнил».</p>
-        <ul id="wordCollectionList" class="word-collection-list"></ul>
+      <div id="wordCollection" class="dictionary-page collection-page" hidden>
+        <div class="dictionary-top">
+          <div class="dictionary-intro">
+            <a class="vocabulary-back dictionary-back" href="#vocabulary"><span aria-hidden="true">←</span> К наборам слов</a>
+            <h1 id="collectionHeading" tabindex="-1">Копилка слов</h1>
+          </div>
+          <div class="dictionary-summary collection-summary">
+            <div class="dictionary-summary-copy">
+              <p id="wordCollectionCount" aria-live="polite"></p>
+              <div id="collectionProgress" class="dictionary-progress" role="progressbar" aria-label="Заполненность копилки" aria-valuemin="0"><span></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="collection-layout">
+          <div class="dictionary-table collection-table">
+            <div id="collectionColumns" class="dictionary-columns collection-columns" aria-hidden="true"><span>Слово</span><span>Пиньинь</span><span>Перевод</span><span>Действие</span></div>
+            <ul id="wordCollectionList" class="word-collection-list"></ul>
+            <div id="wordCollectionEmpty" class="collection-empty">
+              <img src="./vocabulary-detail-art/collection-empty-envelope.svg" width="400" height="270" alt="" loading="lazy">
+              <h2>Копилка пока пуста</h2>
+              <p>Сохраняй новые слова из диалогов.</p>
+            </div>
+          </div>
+          <aside class="dictionary-panel collection-help" aria-labelledby="collectionHelpHeading">
+            <h2 id="collectionHelpHeading">Как пополнить копилку?</h2>
+            <p>Нажми на выделенное слово в диалоге и выбери «Запомнил».</p>
+            <img src="./vocabulary-detail-art/collection-mark-sorting.webp" width="960" height="877" alt="" loading="lazy" decoding="async">
+          </aside>
+        </div>
       </div>
-      <div id="vocabularyDetail" hidden>
-      <a class="vocabulary-back" href="#vocabulary">‹ К наборам слов</a>
-      <p class="word-subtitle">Слова и фразы из наборов</p>
+      <div id="vocabularyDetail" class="dictionary-page" hidden>
+      <div class="dictionary-top">
+        <div class="dictionary-intro">
+          <a class="vocabulary-back dictionary-back" href="#vocabulary"><span aria-hidden="true">←</span> К наборам слов</a>
+          <h1 id="dictionaryHeading" tabindex="-1"><span id="dictionaryTitle">Словарь</span> <span id="dictionaryChinese" lang="zh-CN"></span></h1>
+          <p class="word-subtitle">Слова и фразы из наборов</p>
+        </div>
+        <div class="dictionary-summary">
+          <div id="dictionaryArt" class="dictionary-summary-art" aria-hidden="true"></div>
+          <div class="dictionary-summary-copy">
+            <p id="dictionaryKnown" aria-live="polite"></p>
+            <div class="dictionary-progress-row">
+              <div id="dictionaryProgress" class="dictionary-progress" role="progressbar" aria-label="Изученные слова" aria-valuemin="0"><span></span></div>
+              <strong id="dictionaryPercent"></strong>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="word-tools">
         <div id="filters" role="group" aria-label="Фильтр слов">
           <button type="button" data-filter="" aria-pressed="true">Все</button>
@@ -405,9 +445,12 @@
           <button type="button" data-filter="learning" aria-pressed="false">Учу</button>
           <button type="button" data-filter="review" aria-pressed="false">Сложные</button>
         </div>
-        <input id="search" type="search" aria-label="Поиск слова" placeholder="Поиск слова…">
+        <div class="dictionary-search"><input id="search" type="search" aria-label="Поиск слова" placeholder="Поиск слова…"></div>
       </div>
-      <ul id="wordList"></ul><p id="noWords" hidden>По этому запросу слов нет.</p>
+      <div class="dictionary-table">
+        <div class="dictionary-columns word-columns" aria-hidden="true"><span>Слово</span><span>Пиньинь</span><span>Чтение</span><span>Озвучка</span><span>Перевод</span><span>Оценка</span></div>
+        <ul id="wordList" aria-label="Слова и фразы"></ul><p id="noWords" hidden>По этому запросу слов нет.</p>
+      </div>
       </div>
     </section>
     <p id="wordAudio" role="status"></p>
@@ -589,6 +632,6 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=52"></script>
+<script type="module" src="./app.mjs?v=53"></script>
 </body>
 </html>
