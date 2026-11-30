@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="./shop-redesign.css?v=2">
 <link rel="stylesheet" href="./profile-redesign.css?v=1">
 <link rel="stylesheet" href="./sets-redesign.css?v=2">
+<link rel="stylesheet" href="./cards-redesign.css?v=1">
 <body>
 <span id="home" aria-hidden="true"></span>
 <header id="topHeader">
@@ -243,7 +244,7 @@
         </div>
       </section>
     </section>
-    <section id="cards" class="study" hidden>
+    <section id="cards" class="study" data-state="question" hidden>
       <div class="card-toolbar">
         <label>Режим <select id="cardSet"></select></label>
         <div class="card-progress">
@@ -251,24 +252,39 @@
           <progress id="cardMeter" aria-label="Позиция в тренировке"></progress>
         </div>
       </div>
-      <div id="card"></div>
-      <div id="cardControls" class="controls card-controls">
-        <button id="previous" type="button">‹ Назад</button>
-        <button id="showCardAnswer" class="primary" type="button">Показать ответ</button>
-        <div id="cardGrades" class="card-grades" hidden>
-          <button id="unknownCard" type="button">Не знаю<small id="unknownInterval"></small></button>
-          <button id="reviewCard" type="button" title="Вспомнил правильно, но с трудом">Плохо помню<small id="reviewInterval"></small></button>
-          <button id="knowCard" class="primary" type="button">Хорошо помню<small id="knowInterval"></small></button>
+      <div class="cards-workbench">
+        <div class="cards-main">
+          <div id="card"></div>
+          <div id="cardControls" class="controls card-controls">
+            <button id="previous" type="button">‹ Назад</button>
+            <button id="showCardAnswer" class="primary" type="button">Показать ответ</button>
+            <div id="cardGrades" class="card-grades" hidden>
+              <button id="unknownCard" type="button">Не знаю<small id="unknownInterval"></small></button>
+              <button id="reviewCard" type="button" title="Вспомнил правильно, но с трудом">Плохо помню<small id="reviewInterval"></small></button>
+              <button id="knowCard" class="primary" type="button">Хорошо помню<small id="knowInterval"></small></button>
+            </div>
+            <button id="next" type="button" hidden>Дальше ›</button>
+          </div>
+          <button id="finishCardPractice" type="button" hidden>Закончить тренировку</button>
+          <section id="cardSummary" class="card-summary" hidden>
+            <div class="cards-summary-paper">
+              <span class="cards-success-icon" aria-hidden="true">✓</span>
+              <h2 id="cardSummaryTitle" tabindex="-1"></h2>
+              <p id="cardSummaryText"></p>
+              <img class="cards-summary-envelope" src="./learning-art/route-envelope.svg" width="200" height="148" alt="">
+            </div>
+            <div class="cards-summary-actions">
+              <a href="#sets">‹ К наборам слов</a>
+              <a class="cards-dialogue-action" href="#dialogue">Перейти к диалогам <img src="./home-redesign/ui-arrow-white.svg" alt=""></a>
+            </div>
+          </section>
         </div>
-        <button id="next" type="button" hidden>Дальше ›</button>
+        <aside class="cards-guide" aria-label="Помощник Марк">
+          <h2 id="cardGuideTitle">Вспомни значение</h2>
+          <p id="cardGuideText">Посмотри на слово, послушай произношение и попробуй вспомнить перевод.</p>
+          <img id="cardGuideArt" src="./cards-redesign-art/mark-thinking.webp" width="780" height="725" alt="">
+        </aside>
       </div>
-      <button id="finishCardPractice" type="button" hidden>Закончить тренировку</button>
-      <section id="cardSummary" class="panel card-summary" hidden>
-        <h2 id="cardSummaryTitle" tabindex="-1"></h2>
-        <p id="cardSummaryText"></p>
-        <a class="landing-button" href="#dialogue">Перейти к диалогам</a>
-        <a href="#sets">К наборам слов</a>
-      </section>
     </section>
     <section id="dialogue" class="study" hidden>
       <div id="dialogueSettings" class="panel">
@@ -554,6 +570,6 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=50"></script>
+<script type="module" src="./app.mjs?v=51"></script>
 </body>
 </html>

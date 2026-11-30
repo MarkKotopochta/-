@@ -289,7 +289,7 @@ function createCard() {
   const answer = document.createElement('div');
   answer.className = 'card-answer';
   answer.setAttribute('role', 'status');
-  answer.append(meaning, detail);
+  answer.append(detail, meaning);
   const illustration = document.createElement('span');
   const specific = topic === 'food' ? foodScenes.indexOf(chinese) : -1;
   const legacy = legacyScenes.indexOf(id);
@@ -303,8 +303,23 @@ function createCard() {
   }
   illustration.setAttribute('aria-hidden', 'true');
   prompt.insertBefore(transcription, prompt.lastChild);
-  card.append(illustration, answer);
+  prompt.append(answer);
+  card.append(illustration);
   return card;
+}
+const cardGuideStates = {
+  question: ['Вспомни значение', 'Посмотри на слово, послушай произношение и попробуй вспомнить перевод.', 'mark-thinking.webp'],
+  answer: ['Как хорошо ты помнишь?', 'Выбери, насколько легко удалось вспомнить перевод.', 'mark-pointing.webp'],
+  summary: ['Почта доставлена!', 'Отличная работа!', 'mark-postmark.webp'],
+  empty: ['На сегодня всё!', 'Можно применить знакомые слова в диалоге.', 'mark-postmark.webp'],
+};
+function updateCardGuide(state) {
+  const [title, text, image] = cardGuideStates[state];
+  byId('cards').dataset.state = state;
+  byId('cardGuideTitle').textContent = title;
+  byId('cardGuideText').textContent = text;
+  const art = './cards-redesign-art/' + image;
+  if (byId('cardGuideArt').getAttribute('src') !== art) byId('cardGuideArt').setAttribute('src', art);
 }
 function reviewPlan(rating, now) {
   const { id } = cardSession.queue[cardIndex];
@@ -314,9 +329,9 @@ function reviewPlan(rating, now) {
 function updateCardControls() {
   const { queue, size } = cardSession;
   const entry = queue[cardIndex];
-  const title = sets[currentSet]?.title ?? 'Ежедневная тренировка';
   const position = queue.slice(0, cardIndex + 1).filter(item => !item.repeat).length;
-  byId('cardPosition').textContent = title + ' · ' + (entry.repeat ? 'Повторение · ' : '') + position + ' из ' + size;
+  byId('cardPosition').textContent = (entry.repeat ? 'Повторение · ' : '') + position + ' из ' + size;
+  updateCardGuide(entry.shown ? 'answer' : 'question');
   byId('cardMeter').max = size;
   byId('cardMeter').value = position;
   byId('previous').disabled = cardIndex === 0;
@@ -345,6 +360,7 @@ function renderCards(focusSummary = false) {
   byId('cardSummary').hidden = !summary;
   for (const id of ['card', 'cardControls', 'cardPosition', 'cardMeter']) byId(id).hidden = Boolean(summary);
   if (summary) {
+    updateCardGuide(completed ? 'summary' : 'empty');
     byId('finishCardPractice').hidden = true;
     byId('card').replaceChildren();
     byId('cardSummaryTitle').textContent = completed ? 'Урок завершён' : 'На сегодня карточек больше нет';
@@ -573,7 +589,7 @@ function clearDialogue() {
 }
 
 const pages = {
-  learn: 'Выбирай свой маршрут обучения!', sets: 'Наборы слов', cards: 'Карточки', dialogue: 'Диалоги и рассказы',
+  learn: 'Выбирай свой маршрут обучения!', sets: 'Наборы слов', cards: 'Карточки слов', dialogue: 'Диалоги и рассказы',
   vocabulary: 'Слова', shop: 'Магазин', profile: 'Профиль',
 };
 let vocabularyScope;
@@ -625,8 +641,8 @@ function showPage(page, focus = true) {
     renderProfile();
   }
   document.documentElement.toggleAttribute('data-legacy-scenery',
-    (inStudy && page !== 'sets') || (page === 'vocabulary' && Boolean(vocabularyScope)));
-  if (focus) heading.focus({ preventScroll: page === 'shop' || page === 'sets' });
+    page === 'dialogue' || (page === 'vocabulary' && Boolean(vocabularyScope)));
+  if (focus) heading.focus({ preventScroll: page === 'shop' || page === 'sets' || page === 'cards' });
 }
 const catalogItems = Object.values(sets).flatMap(set => set.items);
 function renderLearning() {
@@ -1423,7 +1439,7 @@ function openWorkspace(focus) {
 }
 function updateCardSetOptions() {
   const setIds = availableCardSets();
-  byId('cardSet').replaceChildren(new Option('На сегодня', 'daily'), ...setIds.map(id => new Option(sets[id].title, id)));
+  byId('cardSet').replaceChildren(new Option('Ежедневная тренировка', 'daily'), ...setIds.map(id => new Option(sets[id].title, id)));
   if (currentSet === 'daily' || !setIds.includes(currentSet)) selectCardSet('daily');
   else byId('cardSet').value = currentSet;
 }
