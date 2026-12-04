@@ -1,3 +1,7 @@
+import { additionalBank } from './dialogue-bank-extra.mjs?v=1';
+import { words } from './food.mjs?v=5';
+import './catalog.mjs?v=9';
+
 const entries = {
   food: [
     ['馄饨', 'húntun', 'вонтоны'],
@@ -98,8 +102,9 @@ const countable = [
   ['明信片', 'míngxìnpiàn', 'открытки', 'открытка', '张'],
 ];
 
+const catalogForms = new Set(Object.values(words).map(([zh]) => zh));
 const allBankWords = Object.fromEntries(Object.entries({ ...entries, numbers: countable }).map(([topic, list]) => [
-  topic, list.map(([zh, pinyin, inLine, ru = inLine, classifier]) => ({
+  topic, [...list, ...additionalBank[topic].filter(([zh]) => !catalogForms.has(zh) && !list.some(row => row[0] === zh))].map(([zh, pinyin, inLine, ru = inLine, classifier]) => ({
     id: 'bank:' + zh, zh, pinyin, ru, inLine, classifier,
   })),
 ]));
@@ -109,7 +114,7 @@ export const dialogueBank = Object.fromEntries(Object.entries(allBankWords).map(
   topic, list.filter(word => !retiredWords.has(word.zh)),
 ]));
 export const bankWords = new Map(Object.values(allBankWords).flat().map(word => [word.id, word]));
-export const freeWordLimit = 100;
+export const freeWordLimit = 200;
 
 export function rememberBankWord(collection, id) {
   if (collection.has(id)) return 'saved';

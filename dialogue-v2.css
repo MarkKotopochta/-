@@ -1,0 +1,44 @@
+#dialogue #highlightDialogueWords {
+  width: 100%;
+  margin-top: 8px;
+}
+#dialogue #highlightDialogueWords[aria-pressed='true'] {
+  outline: 2px solid var(--dlg-sage-edge);
+  outline-offset: -3px;
+}
+#dialogue .sentence-text .dialogue-lexeme {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: .18em;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  cursor: text;
+}
+#dialogue .sentence-text .dialogue-bank-word { cursor: pointer; background: color-mix(in srgb,var(--dlg-green) 28%,transparent); }
+#dialogue [data-highlight-words] .dialogue-lexeme { cursor: help; }
+#dialogue [data-highlight-words] .dialogue-lexeme[data-knowledge='known'] { background: #d7edbc; color: #233918; }
+#dialogue [data-highlight-words] .dialogue-lexeme[data-knowledge='unknown'] { background: #f9dfa5; color: #442b0f; }
+[data-theme='dark'] #dialogue [data-highlight-words] .dialogue-lexeme[data-knowledge='known'] { background: #375738; color: #f2ffe6; }
+[data-theme='dark'] #dialogue [data-highlight-words] .dialogue-lexeme[data-knowledge='unknown'] { background: #72512c; color: #fff3da; }
+#dialogue [data-highlight-words] .dialogue-lexeme.is-spoken-word { outline: 2px solid currentColor; outline-offset: -1px; }
+#dialogueWordHint {
+  position: fixed;
+  z-index: 20;
+  max-width: min(calc(100vw - 16px), 20rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 3px 14px #0003;
+}
+#dialogueWordHint button { min-height: 36px; padding: 4px 8px; }
+#dialogueGenerationStatus { margin: 8px 0 0; color: var(--ink); }
+#setRewardLink { display: inline-block; font-weight: 700; margin-bottom: 10px; }

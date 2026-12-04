@@ -1,7 +1,8 @@
 import { words } from './food.mjs?v=5';
 import { sets } from './catalog.mjs?v=9';
-import { assembleDialogue, assembleStory, dialogueLengths, dialogueVocabulary } from './dialogues.mjs?v=8';
-import { bankWords, freeWordLimit, rememberBankWord } from './dialogue-bank.mjs?v=2';
+import { assembleDialogue, assembleStory, dialogueLengths, dialogueVocabulary } from './dialogues.mjs?v=13';
+import { bankWords, freeWordLimit, rememberBankWord } from './dialogue-bank.mjs?v=3';
+import { freePracticeStatus, recordScenario, shownBankIds } from './dialogue-practice.mjs?v=1';
 import { addSessionRepeat, chooseDailyCards, planCardReview } from './daily-cards.mjs?v=2';
 import { currentStreak, dateKey, profileProgress, streakStage, studyDate, studyMonth, weekdayLabels } from './profile.mjs?v=2';
 
@@ -10,14 +11,17 @@ const storageKey = 'kotopochta-chinese-food';
 const progressKey = 'kotopochta-study-v1';
 const claimedSetsKey = 'kotopochta-claimed-sets';
 const activityKey = 'kotopochta-study-days';
+const seenCardsKey = 'kotopochta-cards-seen';
 const masteredWordsKey = 'kotopochta-mastered-words';
 const profileNameKey = 'kotopochta-profile-name';
 const profileAvatarKey = 'kotopochta-profile-avatar';
 const wordCollectionKey = 'kotopochta-dialogue-words';
+const seenBankKey = 'kotopochta-bank-seen';
+const bankEncountersKey = 'kotopochta-bank-encounters';
+const learnedBankKey = 'kotopochta-bank-learned';
+const scenarioHistoryKey = 'kotopochta-dialogue-history';
+const rewardSetKey = 'kotopochta-reward-set';
 const promotionEndsAt = Date.parse('2027-02-01T00:00:00+03:00');
-const promotionDate = new Intl.DateTimeFormat('ru', {
-  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Moscow',
-}).format(promotionEndsAt).replace(/\sг\.$/, ' года');
 function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
   catch { return fallback; }
@@ -28,11 +32,20 @@ function save(key, value) {
 }
 const storedBankIds = load(wordCollectionKey, []);
 const savedBankWords = new Set(Array.isArray(storedBankIds) ? storedBankIds.filter(id => bankWords.has(id)) : []);
+function storedBankWords(key) {
+  const entries = load(key, []);
+  return new Set([...(Array.isArray(entries) ? entries.filter(id => bankWords.has(id)) : []), ...savedBankWords]);
+}
+const seenBankWords = storedBankWords(seenBankKey);
+const learnedBankWords = storedBankWords(learnedBankKey);
+save(seenBankKey, [...seenBankWords]);
+save(learnedBankKey, [...learnedBankWords]);
+let scenarioHistory = load(scenarioHistoryKey, {});
 let previousDialogue;
 
 function renderWordCollection() {
   const count = byId('wordCollectionCount');
-  count.textContent = 'Сохранено ' + savedBankWords.size + ' из ' + freeWordLimit;
+  count.textContent = 'Сохранено: ' + savedBankWords.size + '. Встречено: ' + seenBankWords.size + ' из ' + freeWordLimit;
   updateDictionaryProgress('collectionProgress', savedBankWords.size, freeWordLimit);
   byId('wordCollectionEmpty').hidden = savedBankWords.size > 0;
   byId('collectionColumns').hidden = savedBankWords.size === 0;
@@ -75,7 +88,8 @@ const chosen = new Set(Array.isArray(savedProgress.sets)
 const savedClaims = load(claimedSetsKey, []);
 const claimedSets = new Set(Array.isArray(savedClaims) ? savedClaims : []);
 const promotionActive = () => Date.now() < promotionEndsAt;
-const hasSetAccess = id => chosen.has(id) || (promotionActive() && claimedSets.has(id));
+let rewardSet = load(rewardSetKey, null);
+const hasSetAccess = id => chosen.has(id) || rewardSet === id || (promotionActive() && claimedSets.has(id));
 let lessons = Number.isSafeInteger(savedProgress.lessons) ? Math.max(0, savedProgress.lessons) : 0;
 let texts = Number.isSafeInteger(savedProgress.texts) ? Math.max(0, savedProgress.texts) : 0;
 let dailyCompleted = savedProgress.dailyCompleted;
@@ -106,6 +120,17 @@ for (const id of Object.keys(words)) {
   if (['known', 'learning', 'review'].includes(savedMarks[id])) marks.set(id, savedMarks[id]);
 }
 rememberMasteredWords(Object.keys(savedMarks).filter(id => savedMarks[id] === 'known'));
+
+function storedSeenCards() {
+  const saved = load(seenCardsKey, []);
+  return Array.isArray(saved) ? saved.filter(id => Object.hasOwn(words, id)) : [];
+}
+const seenCards = new Set(storedSeenCards());
+
+function practiceCards() {
+  for (const id of storedSeenCards()) seenCards.add(id);
+  return new Set([...marks.keys(), ...seenCards]);
+}
 
 function knownWords() {
   return new Set([...marks].filter(([, status]) => status === 'known').map(([id]) => id));
@@ -449,6 +474,10 @@ byId('showCardAnswer').onclick = () => {
   const entry = cardSession.queue[cardIndex];
   if (cardFlip || entry.shown) return;
   entry.shown = true;
+  if (!practiceCards().has(entry.id)) {
+    seenCards.add(entry.id);
+    save(seenCardsKey, [...seenCards]);
+  }
   saveCardSchedule();
   renderCards();
   focusCardAction();
@@ -586,6 +615,7 @@ function stopAudio() {
 }
 
 function clearDialogue() {
+  closeWordHint();
   stopAudio();
   scene = undefined;
   byId('reader').replaceChildren();
@@ -1041,6 +1071,8 @@ byId('profileNextMonth').onclick = () => {
 const profileNumber = new Intl.NumberFormat('ru');
 function renderProfile() {
   const today = studyDate();
+  const { canRedeem } = freePracticeStatus(chosen, rewardSet, knownWords(), seenBankWords, learnedBankWords);
+  byId('setRewardLink').hidden = !canRedeem;
   const practicedSets = Object.entries(sets).filter(([id, set]) =>
     set.items.some(word => masteredWords.has(word)) || [...masteredWords].some(word => word.startsWith(id + ':'))).length;
   const { xp, level, title, streak, achievements } = profileProgress({
@@ -1108,11 +1140,6 @@ function renderProfile() {
 for (const button of document.querySelectorAll('[data-page]')) {
   button.onclick = () => navigateTo(button.dataset.page);
 }
-byId('target').oninput = () => {
-  byId('goal').value = byId('target').value + '%';
-  byId('target').style.setProperty('--target-fill', byId('target').value + '%');
-};
-byId('target').oninput();
 const dialogueLength = byId('dialogueLength');
 for (const { label, turns } of dialogueLengths) {
   dialogueLength.add(new Option(label + ' · ' + turns + ' реплик' + (turns === 4 ? 'и' : ''), turns));
@@ -1160,37 +1187,50 @@ function updateDialogueSource() {
   dialogueSets.hidden = topics === undefined;
   dialogueSets.disabled = dialogueSets.hidden;
   byId('generate').disabled = topics?.length === 0;
-  byId('progress').textContent = 'Отмечено «Знаю»: ' + dialogueVocabulary(knownWords(), topics).size;
+  const count = dialogueVocabulary(practiceCards(), topics).size + (topics ? 0 : storedBankWords(seenBankKey).size);
+  byId('progress').textContent = 'Слов для практики: ' + count;
+  byId('dialogueGenerationStatus').hidden = true;
 }
 function renderDialogueSets() {
   const previous = new Set([...dialogueSetOptions.querySelectorAll('input:checked')].map(input => input.value));
+  const practiced = practiceCards();
   dialogueSetOptions.replaceChildren(...Object.entries(sets).filter(([id]) => hasSetAccess(id)).map(([id, set]) => {
     const option = document.createElement('input');
     option.type = 'checkbox';
     option.value = id;
     option.checked = previous.has(id);
     const label = document.createElement('label');
-    const count = set.items.filter(item => marks.get(item) === 'known').length;
+    const count = set.items.filter(item => practiced.has(item)).length;
     label.append(option, set.title + ' · ' + count + ' из ' + set.items.length);
     return label;
   }));
   updateDialogueSource();
+  updateDialogueFormat();
 }
-function updateDialogueDifficulty() {
+function updateDialogueFormat() {
   const isStory = dialogueSettings.elements.textFormat.value === 'story';
-  byId('maximizeFamiliarControl').hidden = isStory;
-  byId('targetControl').hidden = !isStory && byId('maximizeFamiliar').checked;
+  const { strict } = freePracticeStatus(chosen, rewardSet, masteredWords, seenBankWords, learnedBankWords);
+  byId('dialogueDifficultyControl').hidden = strict;
+  byId('targetControl').hidden = byId('maximizeFamiliar').checked;
+  byId('dialogueGenerationStatus').hidden = true;
   dialogueLength.disabled = isStory;
   byId('dialogueLengthControl').hidden = isStory;
 }
 dialogueSettings.addEventListener('change', event => {
   if (event.target.name === 'dialogueSource' || dialogueSets.contains(event.target)) updateDialogueSource();
-  if (event.target.name === 'textFormat' || event.target.id === 'maximizeFamiliar') updateDialogueDifficulty();
+  if (event.target.name === 'textFormat' || event.target.id === 'maximizeFamiliar') updateDialogueFormat();
+  if (event.target.name === 'textTopic' || event.target === dialogueLength) byId('dialogueGenerationStatus').hidden = true;
 });
-updateDialogueDifficulty();
+byId('target').oninput = () => {
+  const value = byId('target').value + '%';
+  byId('goal').value = value;
+  byId('target').style.setProperty('--target-fill', value);
+  byId('dialogueGenerationStatus').hidden = true;
+};
+byId('target').oninput();
+updateDialogueFormat();
 const segmentsZh = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-CN', { granularity: 'sentence' }) : null;
 const segmentsRu = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ru', { granularity: 'sentence' }) : null;
-const wordsZh = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-CN') : null;
 function sentences(text, segmenter) {
   if (segmenter) return [...segmenter.segment(text)];
   return [...text.matchAll(/[^。！？.!?]+[。！？.!?]*|[。！？.!?]+/g)]
@@ -1273,84 +1313,142 @@ function playSentence(part) {
     part.status.textContent = 'Не удалось озвучить предложение. Попробуйте ещё раз.';
   }, finish);
 }
-function renderSentence({ segment: text, index }, translated, id, bankWord) {
+const wordHint = byId('dialogueWordHint');
+let wordHighlightEnabled = Boolean(load('kotopochta-highlight-dialogue', false));
+function renderWordHighlight() {
+  byId('reader').toggleAttribute('data-highlight-words', wordHighlightEnabled);
+  byId('highlightDialogueWords').setAttribute('aria-pressed', String(wordHighlightEnabled));
+  for (const word of byId('reader').querySelectorAll('.dialogue-lexeme')) {
+    word.tabIndex = wordHighlightEnabled || word.classList.contains('dialogue-bank-word') ? 0 : -1;
+  }
+}
+byId('highlightDialogueWords').onclick = () => {
+  wordHighlightEnabled = !wordHighlightEnabled;
+  save('kotopochta-highlight-dialogue', wordHighlightEnabled);
+  closeWordHint();
+  renderWordHighlight();
+};
+renderWordHighlight();
+let wordHintAnchor;
+let wordHintTimer;
+function closeWordHint() {
+  clearTimeout(wordHintTimer);
+  wordHint.hidden = true;
+  wordHintAnchor?.setAttribute('aria-expanded', 'false');
+  wordHintAnchor = undefined;
+}
+function showWordHint(anchor, definition, familiar) {
+  closeWordHint();
+  wordHintAnchor = anchor;
+  anchor.setAttribute('aria-expanded', 'true');
+  const text = document.createElement('span');
+  text.textContent = [definition?.ru ?? 'Значение смотри в переводе реплики', definition?.pinyin, definition?.reading]
+    .filter(Boolean).join(' · ');
+  wordHint.replaceChildren(text);
+  if (bankWords.has(definition?.id)) {
+    const position = [...seenBankWords].indexOf(definition.id) + 1;
+    if (position) {
+      const progress = document.createElement('small');
+      progress.textContent = 'Слово ' + position + ' из ' + freeWordLimit;
+      wordHint.append(progress);
+    }
+    const remember = document.createElement('button');
+    remember.type = 'button';
+    const update = () => {
+      remember.textContent = savedBankWords.has(definition.id) ? 'В копилке' : 'Запомнил';
+      remember.disabled = savedBankWords.has(definition.id);
+    };
+    update();
+    remember.onclick = () => {
+      for (const id of storedBankWords(learnedBankKey)) learnedBankWords.add(id);
+      learnedBankWords.add(definition.id);
+      save(learnedBankKey, [...learnedBankWords]);
+      const outcome = rememberBankWord(savedBankWords, definition.id);
+      if (outcome === 'full') {
+        remember.textContent = 'Запомнено, копилка заполнена';
+        remember.disabled = true;
+        return;
+      }
+      save(wordCollectionKey, [...savedBankWords]);
+      for (const button of byId('reader').querySelectorAll('[data-lexeme]')) {
+        if (button.dataset.lexeme === definition.id) button.dataset.knowledge = 'known';
+      }
+      refreshDialogueCoverage();
+      update();
+    };
+    wordHint.append(remember);
+  }
+  wordHint.dataset.knowledge = familiar ? 'known' : 'unknown';
+  wordHint.hidden = false;
+  const box = anchor.getBoundingClientRect();
+  const width = wordHint.offsetWidth;
+  wordHint.style.left = Math.max(8, Math.min(box.left, innerWidth - width - 8)) + 'px';
+  const height = wordHint.offsetHeight;
+  wordHint.style.top = (box.bottom + height + 10 <= innerHeight ? box.bottom + 5 :
+    Math.max(8, box.top - height - 5)) + 'px';
+}
+document.addEventListener('pointerdown', event => {
+  if (wordHintAnchor && !wordHint.contains(event.target) && !wordHintAnchor.contains(event.target)) closeWordHint();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && wordHintAnchor) {
+    const anchor = wordHintAnchor;
+    closeWordHint();
+    anchor.focus();
+    closeWordHint();
+  }
+});
+document.addEventListener('focusin', event => {
+  if (wordHintAnchor && event.target !== wordHintAnchor && !wordHint.contains(event.target)) closeWordHint();
+});
+window.addEventListener('scroll', closeWordHint, { passive: true });
+window.addEventListener('resize', closeWordHint);
+wordHint.onpointerenter = () => clearTimeout(wordHintTimer);
+wordHint.onpointerleave = event => {
+  if (event.pointerType === 'mouse' && event.relatedTarget !== wordHintAnchor) wordHintTimer = setTimeout(closeWordHint, 180);
+};
+
+function renderSentence({ segment: text, index }, translated, id, tokens) {
   const element = document.createElement('div');
   element.className = 'dialogue-sentence';
   const chinese = document.createElement('p');
   chinese.className = 'sentence-text';
   chinese.lang = 'zh-CN';
   const words = [];
-  function appendText(value, offset) {
-    if (!wordsZh) {
+  for (const token of tokens) {
+    const start = Math.max(0, token.start - index);
+    const end = Math.min(text.length, token.end - index);
+    if (start >= end) continue;
+    const value = text.slice(start, end);
+    if (token.kind !== 'content' || token.start < index || token.end > index + text.length) {
       chinese.append(value);
-      return;
+      continue;
     }
-    for (const word of wordsZh.segment(value)) {
-      if (!word.isWordLike) {
-        chinese.append(word.segment);
-        continue;
-      }
-      const span = document.createElement('span');
-      span.textContent = word.segment;
-      chinese.append(span);
-      const start = offset + word.index;
-      words.push({ index: start, end: start + word.segment.length, element: span });
-    }
-  }
-  const bankStart = bankWord ? bankWord.start - index : -1;
-  const panel = document.createElement('div');
-  if (bankStart >= 0 && bankStart + bankWord.word.zh.length <= text.length) {
-    const { word } = bankWord;
-    const end = bankStart + word.zh.length;
-    appendText(text.slice(0, bankStart), 0);
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'dialogue-bank-word';
-    button.textContent = word.zh;
-    button.setAttribute('aria-controls', id + '-word');
+    button.className = 'dialogue-lexeme';
+    const isBank = bankWords.has(token.definition?.id);
+    if (isBank) button.classList.add('dialogue-bank-word');
+    button.textContent = value;
+    button.dataset.knowledge = token.familiar ? 'known' : 'unknown';
+    if (token.definition?.id) button.dataset.lexeme = token.definition.id;
+    button.tabIndex = isBank || wordHighlightEnabled ? 0 : -1;
+    button.setAttribute('aria-controls', 'dialogueWordHint');
     button.setAttribute('aria-expanded', 'false');
+    const open = () => {
+      if (wordHighlightEnabled || isBank) showWordHint(button, token.definition, button.dataset.knowledge === 'known');
+    };
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') open();
+    });
+    button.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse' && wordHintAnchor === button && !wordHint.contains(event.relatedTarget) &&
+        !button.matches(':focus-visible')) wordHintTimer = setTimeout(closeWordHint, 180);
+    });
+    button.onclick = open;
+    button.onfocus = () => { if (button.matches(':focus-visible')) open(); };
     chinese.append(button);
-    words.push({ index: bankStart, end, element: button });
-    appendText(text.slice(end), end);
-
-    panel.className = 'dialogue-word-panel';
-    panel.id = id + '-word';
-    panel.hidden = true;
-    const definition = document.createElement('span');
-    definition.textContent = word.pinyin + ' · ' + word.ru;
-    const remember = document.createElement('button');
-    remember.type = 'button';
-    const collection = document.createElement('a');
-    collection.href = '#vocabulary/collection';
-    collection.textContent = 'Копилка';
-    const feedback = document.createElement('span');
-    feedback.setAttribute('role', 'status');
-    function updateRemember() {
-      const saved = savedBankWords.has(word.id);
-      button.classList.toggle('is-saved', saved);
-      remember.textContent = saved ? 'В копилке' : 'Запомнил';
-      remember.setAttribute('aria-disabled', String(saved));
-    }
-    updateRemember();
-    remember.onclick = () => {
-      const outcome = rememberBankWord(savedBankWords, word.id);
-      if (outcome === 'saved') return;
-      if (outcome === 'full') {
-        feedback.textContent = 'Копилка заполнена. Бесплатно можно хранить до 100 слов. Место сверх лимита предусмотрено для подписки.';
-        return;
-      }
-      save(wordCollectionKey, [...savedBankWords]);
-      updateRemember();
-      feedback.textContent = 'Сохранено. В копилке ' + savedBankWords.size + ' из ' + freeWordLimit + '.';
-    };
-    button.onclick = () => {
-      updateRemember();
-      panel.hidden = !panel.hidden;
-      button.setAttribute('aria-expanded', String(!panel.hidden));
-    };
-    panel.append(definition, remember, collection, feedback);
-  } else {
-    appendText(text, 0);
+    words.push({ index: start, end, element: button });
   }
   const translation = document.createElement('p');
   translation.className = 'translation';
@@ -1379,7 +1477,6 @@ function renderSentence({ segment: text, index }, translated, id, bankWord) {
   listen.onclick = () => playSentence(part);
   actions.append(listen, translate);
   element.append(chinese, actions, translation, status);
-  if (panel.id) element.append(panel);
   return part;
 }
 byId('translate').onclick = () => {
@@ -1387,6 +1484,17 @@ byId('translate').onclick = () => {
   showTranslation(reveal);
   if (reveal) recordStudyActivity();
 };
+function refreshDialogueCoverage() {
+  if (!scene) return;
+  const tokens = scene.lines.flatMap(line => line.tokens).filter(token => token.kind === 'content');
+  const familiar = tokens.filter(token => token.familiar || learnedBankWords.has(token.definition?.id));
+  const actual = tokens.length ? Math.floor(100 * familiar.length / tokens.length) : 0;
+  byId('dialogueCoverageText').textContent = 'Уже встречались: ' + actual + '% (' + familiar.length + ' из ' + tokens.length + ')';
+  byId('dialogueCoverageMeter').value = actual;
+  const distinct = byId('dialogueCoverageDistinct');
+  if (distinct) distinct.textContent = 'Разных слов и фраз для практики: ' +
+    new Set(familiar.map(token => token.familiarId ?? token.definition?.id)).size;
+}
 dialogueSettings.onsubmit = event => {
   event.preventDefault();
   const topics = selectedDialogueTopics();
@@ -1395,15 +1503,42 @@ dialogueSettings.onsubmit = event => {
     return;
   }
   stopAudio();
+  closeWordHint();
   const isStory = dialogueSettings.elements.textFormat.value === 'story';
-  const maximize = !isStory && byId('maximizeFamiliar').checked;
-  const target = maximize ? null : byId('target').valueAsNumber;
+  for (const id of storedBankWords(seenBankKey)) seenBankWords.add(id);
+  for (const id of storedBankWords(learnedBankKey)) learnedBankWords.add(id);
+  const { strict, wordIds } = freePracticeStatus(chosen, rewardSet, masteredWords, seenBankWords, learnedBankWords);
+  const familiar = strict ? wordIds : practiceCards();
+  const reviewWords = new Map([...dialogueVocabulary(familiar, topics)].filter(id => marks.get(id) !== 'known')
+    .map(id => [id, marks.get(id) === 'review' ? 2 : 1]));
+  for (const id of seenBankWords) {
+    if (!learnedBankWords.has(id)) reviewWords.set(id, 1);
+  }
   const topic = dialogueSettings.elements.textTopic.value;
-  const known = knownWords();
-  scene = isStory ? assembleStory(known, target, topics, topic)
-    : assembleDialogue(known, target, Number(dialogueLength.value), topics, topic, {
-      saved: savedBankWords, previous: previousDialogue,
-    });
+  const target = strict ? 100 : byId('maximizeFamiliar').checked ? null : byId('target').valueAsNumber;
+  const encounters = load(bankEncountersKey, {});
+  const options = { saved: seenBankWords, seen: seenBankWords, history: load(scenarioHistoryKey, scenarioHistory),
+    strict, previous: previousDialogue, anyTopic: !topic, reviewWords, encounters };
+  scene = isStory ? assembleStory(familiar, target, topics, topic, options)
+    : assembleDialogue(familiar, target, Number(dialogueLength.value), topics, topic, options);
+  const status = byId('dialogueGenerationStatus');
+  status.hidden = Boolean(scene);
+  if (!scene) {
+    status.textContent = isStory
+      ? 'Пока не получается собрать рассказ из слов, которые тебе встречались. Попробуй другую тему или потренируй ещё карточки.'
+      : 'Пока не получается собрать диалог из слов, которые тебе встречались. Попробуй короткий диалог, другую тему или потренируй ещё карточки.';
+    return;
+  }
+  for (const id of shownBankIds(scene.lines)) {
+    encounters[id] = Math.min(2, (encounters[id] ?? Number(seenBankWords.has(id))) + 1);
+    seenBankWords.add(id);
+  }
+  save(bankEncountersKey, encounters);
+  save(seenBankKey, [...seenBankWords]);
+  const format = isStory ? 'story' : 'dialogue';
+  scenarioHistory = recordScenario(options.history, format, scene.topic, scene.id);
+  if (!topic) scenarioHistory = recordScenario(scenarioHistory, format, 'any', scene.topic);
+  save(scenarioHistoryKey, scenarioHistory);
   if (!isStory) previousDialogue = scene.signature;
   recordStudyActivity();
   byId('dialoguePreview').hidden = true;
@@ -1414,21 +1549,26 @@ dialogueSettings.onsubmit = event => {
   byId('result').dataset.format = isStory ? 'story' : 'dialogue';
   byId('storyNarrator').hidden = !isStory;
   byId('dialogueTitle').textContent = (isStory ? 'Рассказ: ' : 'Диалог: ') + scene.title;
-  const actual = scene.total ? Math.round(100 * scene.familiar / scene.total) : 0;
   const primary = document.createElement('div');
   primary.className = 'dialogue-coverage-main';
   const coverageText = document.createElement('span');
-  coverageText.textContent = 'Знакомая лексика: ' + actual + '% (' + scene.familiar + ' из ' + scene.total + ')';
+  coverageText.id = 'dialogueCoverageText';
   const meter = document.createElement('progress');
-  meter.max = 100; meter.value = actual; meter.setAttribute('aria-label', 'Доля знакомой лексики');
+  meter.id = 'dialogueCoverageMeter';
+  meter.max = 100; meter.setAttribute('aria-label', 'Доля уже встречавшейся лексики');
   primary.append(coverageText, meter);
   byId('coverage').replaceChildren(primary);
-  if (!isStory || !maximize) {
+  if (!isStory || target !== null) {
     const extras = document.createElement('div'); extras.className = 'dialogue-coverage-extra';
-    if (!isStory) { const item = document.createElement('span'); item.textContent = 'Разных знакомых слов и фраз: ' + scene.distinct; extras.append(item); }
-    if (!maximize) { const item = document.createElement('span'); item.textContent = 'Цель: ' + target + '%'; extras.append(item); }
+    if (!isStory) {
+      const item = document.createElement('span'); item.id = 'dialogueCoverageDistinct'; extras.append(item);
+    }
+    if (target !== null) {
+      const item = document.createElement('span'); item.textContent = 'Цель: ' + target + '%'; extras.append(item);
+    }
     byId('coverage').append(extras);
   }
+  refreshDialogueCoverage();
   byId('play').hidden = false;
   const speakers = [...new Set(scene.lines.map(line => line.speaker))];
   dialogueSpeechRows = [];
@@ -1457,7 +1597,7 @@ dialogueSettings.onsubmit = event => {
     const russian = sentences(line.ru, segmentsRu);
     const parts = chinese.map((sentence, index) => renderSentence(sentence,
       chinese.length === 1 ? line.ru : russian.length === chinese.length ? russian[index].segment.trim()
-        : 'Перевод этого предложения пока недоступен.', 'sentence-translation-' + rowIndex + '-' + index, line.bankWord));
+        : 'Перевод этого предложения пока недоступен.', 'sentence-translation-' + rowIndex + '-' + index, line.tokens));
     dialogueSpeechRows.push(parts);
     content.append(...parts.map(part => part.element));
     if (line.grammar) content.append(details);
@@ -1543,12 +1683,16 @@ function updateCardSetOptions() {
 }
 function renderShop() {
   showShopHint();
+  const savedReward = load(rewardSetKey, rewardSet);
+  rewardSet = Object.hasOwn(sets, savedReward) && !chosen.has(savedReward) ? savedReward : null;
+  const { canRedeem } = freePracticeStatus(chosen, rewardSet, knownWords(), seenBankWords, learnedBankWords);
   const temporaryAccess = promotionActive();
-  byId('shopAccess').textContent = temporaryAccess
-    ? 'До ' + promotionDate + ' — бесплатно'
-    : 'Твои три стартовых набора уже доступны в «Обучении».';
-  byId('shopAccess').toggleAttribute('data-promotion', temporaryAccess);
-  const setIds = Object.keys(sets).filter(id => !hasSetAccess(id));
+  byId('shopAccess').textContent = canRedeem ? 'Марка получена. Обменяй её на один набор.'
+    : temporaryAccess ? 'До ' + promotionDate + ' — бесплатно'
+    : rewardSet ? 'Марка обменяна на набор «' + sets[rewardSet].title + '».'
+      : 'Пройди три стартовых набора, чтобы получить марку на четвёртый.';
+  byId('shopAccess').toggleAttribute('data-promotion', canRedeem || temporaryAccess);
+  const setIds = Object.keys(sets).filter(id => canRedeem ? !chosen.has(id) : !hasSetAccess(id));
   byId('shopEmpty').hidden = setIds.length > 0;
   byId('testSets').replaceChildren(...setIds.map(id => {
     const row = document.createElement('li');
@@ -1574,15 +1718,21 @@ function renderShop() {
     caption.textContent = counted(set.items.length, ['слово', 'слова', 'слов']);
     const availability = document.createElement('span');
     availability.className = 'shop-availability';
-    availability.textContent = temporaryAccess ? 'Открыть бесплатно' : 'Недоступно';
-    availability.toggleAttribute('data-claim', temporaryAccess);
+    availability.textContent = canRedeem ? 'Обменять марку' : temporaryAccess ? 'Открыть бесплатно' : 'Недоступно';
+    availability.toggleAttribute('data-claim', canRedeem || temporaryAccess);
+    card.disabled = !canRedeem && !temporaryAccess;
     card.onclick = () => {
-      shopPackClaimed = promotionActive();
-      if (shopPackClaimed) {
+      if (canRedeem) {
+        if (load(rewardSetKey, rewardSet)) { renderShop(); return; }
+        rewardSet = id;
+        save(rewardSetKey, id);
+      } else {
+        if (!promotionActive()) { renderShop(); return; }
         claimedSets.add(id);
-        save(claimedSetsKey, [...claimedSets]);
+        save(claimedSetsKey, [...new Set([...load(claimedSetsKey, []), id])]);
       }
-      openShopGift(set.title);
+      shopPackClaimed = true;
+      openShopGift(set.title, canRedeem);
     };
     card.append(art, title, chinese, caption, availability);
     row.append(card);
@@ -1644,10 +1794,10 @@ shopGift.addEventListener('close', () => {
   renderShop();
   (byId('testSets').querySelector('button') ?? byId('shopPacksHeading')).focus({ preventScroll: true });
 });
-function openShopGift(setTitle) {
-  byId('shopGiftAccess').textContent = promotionActive()
-    ? 'Набор «' + setTitle + '» открыт бесплатно до ' + promotionDate + '. Теперь его можно найти в «Обучении».'
-    : 'Бесплатный доступ ко всем наборам завершился ' + promotionDate + '.';
+function openShopGift(setTitle, redeemedStamp) {
+  byId('shopGiftAccess').textContent = redeemedStamp
+    ? 'Марка обменяна. Набор «' + setTitle + '» теперь доступен в «Обучении».'
+    : 'Набор «' + setTitle + '» открыт бесплатно до ' + promotionDate + '. Теперь его можно найти в «Обучении».';
   shopGift.showModal();
 }
 byId('closeShopGift').onclick = () => shopGift.close();

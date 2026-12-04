@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="./sets-redesign.css?v=2">
 <link rel="stylesheet" href="./cards-redesign.css?v=1">
 <link rel="stylesheet" href="./dialogue-redesign.css?v=1">
+<link rel="stylesheet" href="./dialogue-v2.css?v=1">
 <link rel="stylesheet" href="./vocabulary-detail.css?v=1">
 <link rel="stylesheet" href="./welcome-gift-redesign.css?v=1">
 <body>
@@ -321,20 +322,21 @@
           </fieldset>
           <fieldset class="dialogue-source dialogue-source-field">
             <legend>Слова для диалога</legend>
-            <label><input type="radio" name="dialogueSource" value="all" checked> Все выученные слова</label>
+            <label><input type="radio" name="dialogueSource" value="all" checked> Все слова, которые встречались</label>
             <label><input type="radio" name="dialogueSource" value="sets"> Выбранные наборы</label>
           </fieldset>
           <fieldset id="dialogueSets" class="dialogue-source" hidden disabled>
             <legend>Наборы для тренировки</legend>
             <div id="dialogueSetOptions"></div>
-            <p>Можно выбрать несколько наборов. Учитываются слова с отметкой «Знаю».</p>
+            <p>Можно выбрать несколько наборов.</p>
           </fieldset>
           <p id="progress"></p>
-          <div class="dialogue-difficulty-block">
+          <p>Подойдут раскрытые карточки и слова с отметками «Учу», «Сложно» или «Знаю».</p>
+          <div class="dialogue-difficulty-block" id="dialogueDifficultyControl">
             <strong class="dialogue-difficulty">Уровень сложности</strong>
             <div class="dialogue-difficulty-options">
-              <label id="maximizeFamiliarControl"><input id="maximizeFamiliar" type="checkbox" checked> Максимум знакомых слов</label>
-              <div id="targetControl" hidden>
+              <label><input id="maximizeFamiliar" type="checkbox"> Максимум знакомых слов</label>
+              <div id="targetControl">
                 <label for="target">Знакомые слова: <output id="goal" for="target">80%</output></label>
                 <input id="target" type="range" min="0" max="100" value="80">
               </div>
@@ -342,6 +344,7 @@
           </div>
           <label id="dialogueLengthControl" for="dialogueLength">Длина диалога <select id="dialogueLength"></select></label>
           <button id="generate" class="primary">Сгенерировать текст <img src="./home-redesign/ui-arrow-white.svg" alt=""></button>
+          <p id="dialogueGenerationStatus" role="status" hidden></p>
         </form>
       </div>
       <div id="dialoguePreview" class="dialogue-letter">
@@ -372,6 +375,7 @@
               <p id="audioStatus" role="status"></p>
             </fieldset>
             <button id="translate" aria-expanded="false">Показать перевод</button>
+            <button id="highlightDialogueWords" type="button" aria-pressed="false" aria-controls="reader">Подсветить слова</button>
           </aside>
         </div>
         <div class="controls dialogue-result-actions"><button id="newDialogue">‹ К настройкам</button><button id="finishText" class="primary">Завершить текст <img src="./home-redesign/ui-arrow-white.svg" alt=""></button></div>
@@ -540,6 +544,7 @@
       <div class="profile-top">
         <section class="profile-identity">
           <h1 id="profileHeading" tabindex="-1">Личный профиль <img src="./home-redesign/ui-leaf-cluster.svg" alt=""></h1>
+          <a id="setRewardLink" href="#shop" hidden>Марка за три набора · Выбрать четвёртый</a>
           <div class="profile-postcard">
             <img class="profile-card-cancel" src="./profile-art/04-cancel-with-stamp.svg" alt="">
             <div class="profile-postcard-content">
@@ -647,6 +652,7 @@
     <a class="landing-button primary" href="https://t.me/kotopochta_cn?direct" target="_blank" rel="noopener noreferrer">Написать в Telegram <img src="./home-redesign/ui-arrow-white.svg" width="24" height="17" alt=""></a>
   </div>
 </dialog>
-<script type="module" src="./app.mjs?v=55"></script>
+<div id="dialogueWordHint" class="dialogue-word-panel" hidden></div>
+<script type="module" src="./app.mjs?v=60"></script>
 </body>
 </html>
